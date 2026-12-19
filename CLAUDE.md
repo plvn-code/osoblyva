@@ -7,6 +7,7 @@
 - Бриф 2026-12-19: якісний преміальний дорогий сайт, **зручний онлайн-запис** + **продаж косметики**; кольори **білий,
   світло-сірий, світло-рожевий**; референси **od.p-de-p.com** (3 відео-колонки в hero, флоу запису «Салон→Послуга→Майстер→Час»)
   і **onebyone.ua** (білий преміальний магазин).
+- Live preview: https://osoblyva-studio.vercel.app (Vercel team plvn1, `vercel deploy --prod --yes --scope plvn1`); GitHub plvn-code/osoblyva.
 - Мова сайту — українська. Порт **3106**, Chrome. Next.js 15 (app router), без i18n, `node_modules` → symlink на `~/Desktop/nudes/node_modules`.
 
 ## Дані

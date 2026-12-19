@@ -15,3 +15,8 @@
 5. Фото команди: у Ілони Ровної фото з іншим фоном — чи є студійне?
 6. Термін дії сертифіката, чи можна оплатити сертифікат онлайн.
 7. Домен (наприклад osoblyva.com.ua) і чи ставити бейдж «Developed by superio».
+
+## Публікація
+- GitHub: https://github.com/plvn-code/osoblyva (public, main).
+- Превʼю: https://osoblyva-studio.vercel.app — **власний Vercel (команда plvn1)**: токен у ~/.vercel-crm недійсний, а CLI-логін
+  не має права створювати проєкти в vladgogals-projects. Передеплой: `vercel deploy --prod --yes --scope plvn1`.
