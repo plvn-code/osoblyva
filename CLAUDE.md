@@ -13,13 +13,17 @@
 ## Дані
 - Прайс: `research/services.json` (знято з Altegio API віджета) → `python3 -I scripts/services.py` → `src/data/services.json`
   (напрями → групи → послуги, варіанти 60/90 хв злиті). Опис/фото напрямів — `DIR_META` у `src/lib/services.ts`.
-- Майстри: `src/data/team.ts` (фото з Altegio → `public/team/<id>.jpg`; `kind` manual/device — кого пропонувати на кроці «Майстер»).
+- Спеціалісти: `src/data/team.ts` (студійні фото від клієнтки → `public/team/<slug>.jpg`, 3:4), хто що виконує —
+  `src/data/staff-services.json` (Altegio staff × services, `scripts/staff.py`). Розділ `/spetsialisty` + `/spetsialisty/<slug>`, запис `/zapys?m=<id>`.
+  Next кешує оптимізовані фото за URL — при заміні фото міняй імʼя файлу.
 - Товари — **чернетка** (клієнтка надішле свій список): `src/data/products.ts`, бренди, які студія вже продає (Comfort Zone,
   La Sultane de Saba, Emi Jay, Bali Body). Ціни-заглушки. Фото: офіційні packshot з Shopify-фідів брендів (`research/{cz,cz2,lsds,emi,bali}.json`)
   → `scripts/products.py` (перетоновує фон у `BG` = `--card`, однаковий масштаб, вирізає чорний фон La Sultane + тінь) → `public/products/<slug>.jpg`.
 - Медіа: кадри й 8-сек. лупи з reels студії → `scripts/media.py` (`STILLS`/`CLIPS`, джерела `research/vid/*.mp4`) → `public/media`, `public/video`.
   CDN-посилання Instagram протухають — для нових кадрів перезняти `~/Desktop/_ig/osoblyva.json` (scrape.js) і `research/media.json`.
-- Лого: SVG з Google Drive клієнтки → `src/components/Logo.tsx` (`LogoFull`, `Wordmark`, `LogoMark`, колір = currentColor). Фірмовий рожевий #FFB4C4.
+- Лого: SVG з Google Drive клієнтки → `src/components/Logo.tsx` (`LogoFull`, `Wordmark`, `LogoMark`), частини фарбуються CSS-змінними
+  `--lg-main` / `--lg-tag` / `--lg-petal`. Фірмові кольори з її лого-дошок (2026-12-21): рожевий **#E5C7CD**, сірий **#777777**, білий
+  («MASSAGE & SPA» і пелюстки в «O» білі). Шапка — сіре лого; футер — сірий фон, рожеве лого (як її дошка на сірому).
 
 ## Запис і замовлення
 - `/zapys` — 4 кроки (процедура → майстер → день і час → контакти), `?s=<variant id>` або `?dir=<напрям>` для передвибору.

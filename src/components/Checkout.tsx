@@ -131,7 +131,7 @@ export function Checkout() {
         <ul className="sum__list">
           {lines.map(({ l, i }) => (
             <li key={l.key} style={{ gridTemplateColumns: "52px 1fr auto" }}>
-              <span style={{ position: "relative", aspectRatio: "4/5", background: i!.photo ? "var(--card)" : "var(--blush)", display: "grid", placeItems: "center", color: "var(--pink-d)" }}>
+              <span style={{ position: "relative", aspectRatio: "4/5", background: i!.photo ? "var(--card)" : "var(--blush)", display: "grid", placeItems: "center", color: "var(--rose)" }}>
                 {i!.photo ? <Image src={i!.photo} alt="" fill sizes="52px" style={{ objectFit: "cover" }} /> : <LogoMark className="ic" />}
               </span>
               <span>{i!.title}<small>{i!.sub} · {l.qty} шт</small></span>

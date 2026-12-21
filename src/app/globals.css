@@ -1,18 +1,18 @@
-/* OSOBLYVA — white · light neutral grey · dusty rose (client's reference: bloomstore.ua, 2026-12-21). Thin wide caps. */
+/* OSOBLYVA — white · light grey · brand pink & grey from the client's logo boards (2026-12-21: pink #E5C7CD, grey #777). */
 :root {
   --white: #ffffff;
   --paper: #f6f6f6;      /* light grey sections */
   --card: #f4f3f3;       /* product backdrop — same as scripts/products.py BG */
-  --blush: #f7eeef;      /* light pink sections */
-  --pink: #c0999e;       /* brand — dusty rose */
-  --pink-d: #a97f85;
-  --rose: #9c7177;       /* rose text on white (contrast) */
+  --blush: #f8eef0;      /* light pink sections (logo pink, lighter) */
+  --pink: #e5c7cd;       /* brand pink — logo */
+  --pink-d: #d8b2bb;
+  --rose: #a37c85;       /* pink text on white (contrast) */
   --ink: #333031;
   --ink-2: #5f5a5b;
-  --muted: #8e898a;
+  --muted: #858585;
   --line: #ebebeb;
   --line-2: #dcdcdc;
-  --dark: #393939;      /* footer — bloomstore charcoal */
+  --grey: #777777;      /* brand grey — logo, footer */
   --sans: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
   --serif: var(--font-serif), Georgia, serif;
   --hdr: 76px;
@@ -71,7 +71,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .btn--block { width: 100%; }
 .btn--dark { background: var(--ink); color: #fff; }
 .btn--dark:hover { background: #000; }
-.btn--pink { background: var(--pink); border-color: var(--pink); color: #fff; }
+.btn--pink { background: var(--pink); border-color: var(--pink); color: var(--ink); }
 .btn--pink:hover { background: var(--pink-d); border-color: var(--pink-d); }
 .btn--line:hover { background: var(--ink); color: #fff; }
 .btn:disabled { opacity: .4; pointer-events: none; }
@@ -87,13 +87,13 @@ ul { margin: 0; padding: 0; list-style: none; }
 .hdr__nav a:hover, .hdr__nav a.is-on { border-color: currentColor; }
 .hdr__nav--r { display: none; }
 .hdr__logo { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.hdr__logo svg { height: 19px; width: auto; color: var(--pink); transition: color .35s; }
-.hdr--clear .hdr__logo svg { color: #fff; }
+.hdr__logo svg { height: 19px; width: auto; color: var(--grey); transition: color .35s; }
+.hdr--clear .hdr__logo svg { color: #fff; --lg-petal: #fff; }
 .hdr__sub { font-family: var(--serif); font-style: italic; font-size: 13px; letter-spacing: .04em; line-height: 1; opacity: .8; }
 .hdr__act { display: flex; justify-content: flex-end; align-items: center; gap: 18px; }
 .hdr__bag { position: relative; width: 36px; height: 36px; display: grid; place-items: center; }
 .hdr__bag svg { width: 22px; height: 22px; }
-.hdr__count { position: absolute; top: 2px; right: -2px; min-width: 16px; height: 16px; border-radius: 8px; background: var(--pink); color: #fff; font-size: 9.5px; font-weight: 500; display: grid; place-items: center; padding: 0 4px; }
+.hdr__count { position: absolute; top: 2px; right: -2px; min-width: 16px; height: 16px; border-radius: 8px; background: var(--pink); color: var(--ink); font-size: 9.5px; font-weight: 500; display: grid; place-items: center; padding: 0 4px; }
 .hdr--clear .btn--pink { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .8); }
 .hdr--clear .btn--pink:hover { background: #fff; color: var(--ink); }
 .hdr__burger { display: none; width: 36px; height: 36px; place-items: center; }
@@ -224,10 +224,10 @@ ul { margin: 0; padding: 0; list-style: none; }
 .cert-stage { display: grid; place-items: center; padding: clamp(10px, 3vw, 40px); }
 .cert { position: relative; width: min(100%, 520px); aspect-ratio: 1.414; background: #fff; box-shadow: 0 30px 60px -30px rgba(120, 90, 95, .35); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 8%; overflow: hidden; transform: rotate(-2deg); }
 .cert__leaf { position: absolute; top: -38%; right: -12%; width: 70%; aspect-ratio: 1; border: 1px solid var(--pink); border-radius: 50%; }
-.cert__t { font-size: clamp(13px, 1.6vw, 19px); letter-spacing: .2em; text-transform: uppercase; color: var(--pink-d); font-weight: 400; line-height: 1.35; }
-.cert__line { width: 80%; height: 1px; background: #e6d6d8; margin: 7% 0 5%; position: relative; }
+.cert__t { font-size: clamp(13px, 1.6vw, 19px); letter-spacing: .2em; text-transform: uppercase; color: var(--rose); font-weight: 400; line-height: 1.35; }
+.cert__line { width: 80%; height: 1px; background: #efdde1; margin: 7% 0 5%; position: relative; }
 .cert__line i { position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; background: var(--pink); transform: translate(-50%, -50%) rotate(45deg); border-radius: 50% 50% 0 50%; }
-.cert__on { font-size: 9px; letter-spacing: .2em; text-transform: uppercase; color: var(--pink-d); }
+.cert__on { font-size: 9px; letter-spacing: .2em; text-transform: uppercase; color: var(--rose); }
 .cert__sum { font-size: clamp(22px, 3vw, 36px); font-weight: 300; letter-spacing: .14em; margin-top: 4px; }
 .cert__mark { position: absolute; right: 7%; bottom: 8%; width: 13%; color: var(--pink); }
 
@@ -272,14 +272,14 @@ ul { margin: 0; padding: 0; list-style: none; }
 @media (max-width: 1000px) { .visit__in { grid-template-columns: 1fr; } }
 
 /* ——— footer ——— */
-.ftr { background: var(--dark); color: #d6d3d3; padding: clamp(56px, 7vw, 96px) 0 28px; font-size: 13.5px; }
+.ftr { background: var(--grey); color: rgba(255, 255, 255, .88); padding: clamp(56px, 7vw, 96px) 0 28px; font-size: 13.5px; }
 .ftr__in { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 40px; }
-.ftr__logo { width: 190px; height: auto; color: var(--pink); }
-.ftr__brand p { margin-top: 24px; max-width: 30ch; color: #a8a3a4; font-family: var(--serif); font-style: italic; font-size: 17px; line-height: 1.45; }
+.ftr__logo { width: 210px; height: auto; color: var(--pink); --lg-tag: #fff; --lg-petal: #fff; }
+.ftr__brand p { margin-top: 24px; max-width: 30ch; color: rgba(255, 255, 255, .8); font-family: var(--serif); font-style: italic; font-size: 17px; line-height: 1.45; }
 .ftr__col { display: flex; flex-direction: column; gap: 10px; }
 .ftr__col h3 { font-size: 10.5px; letter-spacing: .24em; text-transform: uppercase; font-weight: 500; color: #fff; margin-bottom: 8px; }
-.ftr__col a:hover { color: var(--pink); }
-.ftr__bot { display: flex; justify-content: space-between; gap: 16px; margin-top: 64px; padding-top: 24px; border-top: 1px solid rgba(255, 255, 255, .1); font-size: 11.5px; color: #8c8889; letter-spacing: .04em; }
+.ftr__col a:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+.ftr__bot { display: flex; justify-content: space-between; gap: 16px; margin-top: 64px; padding-top: 24px; border-top: 1px solid rgba(255, 255, 255, .22); font-size: 11.5px; color: rgba(255, 255, 255, .75); letter-spacing: .04em; }
 @media (max-width: 900px) { .ftr__in { grid-template-columns: 1fr 1fr; } .ftr__brand { grid-column: 1 / -1; } }
 @media (max-width: 520px) { .ftr__in { grid-template-columns: 1fr; } .ftr__bot { flex-direction: column; } }
 
@@ -298,7 +298,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .bline { display: grid; grid-template-columns: 76px 1fr auto; gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--line); }
 .bline__img { display: block; background: var(--card); aspect-ratio: 4 / 5; overflow: hidden; }
 .bline__img img { width: 100%; height: 100%; object-fit: cover; }
-.bline__cert { display: grid; place-items: center; width: 100%; height: 100%; background: var(--blush); color: var(--pink-d); }
+.bline__cert { display: grid; place-items: center; width: 100%; height: 100%; background: var(--blush); color: var(--rose); }
 .bline__cert svg { width: 46%; }
 .bline__txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .bline__t { font-size: 13.5px; line-height: 1.4; }
@@ -404,7 +404,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .mst.is-on { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 .mst__img { position: relative; aspect-ratio: 1; background: var(--paper); overflow: hidden; }
 .mst__img img { object-fit: cover; object-position: 50% 16%; }
-.mst__any { display: grid; place-items: center; width: 100%; height: 100%; background: var(--blush); color: var(--pink-d); }
+.mst__any { display: grid; place-items: center; width: 100%; height: 100%; background: var(--blush); color: var(--rose); }
 .mst__any svg { width: 40%; }
 .mst__t { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 2px; }
 .mst__t b { font-weight: 400; font-size: 13.5px; }
