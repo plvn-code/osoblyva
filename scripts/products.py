@@ -1,13 +1,13 @@
-"""Product packshots → one harmonious look: public/shop/<slug>.jpg (4:5, same backdrop, same product scale, soft shadow).
+"""Product packshots → one harmonious look: public/products/<slug>.jpg (4:5, same backdrop, same product scale, soft shadow).
 Sources: brand Shopify feeds saved in research/{cz,cz2,lsds,emi,bali}.json (official packshots).
 usage: products.py [slug ...]"""
 import json, os, sys, urllib.request, io
 from PIL import Image, ImageChops, ImageFilter, ImageDraw
 import numpy as np
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-R = os.path.join(ROOT, 'research'); OUT = os.path.join(ROOT, 'public', 'shop'); os.makedirs(OUT, exist_ok=True)
+R = os.path.join(ROOT, 'research'); OUT = os.path.join(ROOT, 'public', 'products'); os.makedirs(OUT, exist_ok=True)
 os.makedirs(os.path.join(R, 'pk'), exist_ok=True)
-BG = (243, 240, 239)          # card backdrop (light grey with a warm hint) — must match --card in CSS
+BG = (244, 243, 243)          # card backdrop (light grey with a warm hint) — must match --card in CSS
 W, H = 1000, 1250             # 4:5
 FILL_H, FILL_W = 0.62, 0.56   # product box inside the frame
 AREA = 0.24                   # target share of the frame a product's box covers (wide jars grow, tall tubes cap at FILL_H)
@@ -101,7 +101,7 @@ def place(cut, alpha, box_mask_bbox, shadow):
         sh = Image.new('L', (W, H), 0); d = ImageDraw.Draw(sh)
         rw = cut.width * 0.46; d.ellipse((W / 2 - rw, base - 14, W / 2 + rw, base + 14), fill=70)
         sh = sh.filter(ImageFilter.GaussianBlur(16))
-        canvas = Image.composite(Image.new('RGB', (W, H), (205, 199, 197)), canvas, sh)
+        canvas = Image.composite(Image.new("RGB", (W, H), (206, 203, 203)), canvas, sh)
     canvas.paste(cut, (cx, cy), alpha)
     return canvas
 

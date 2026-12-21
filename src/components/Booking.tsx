@@ -4,8 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { TEAM } from "@/data/team";
-import { ALL, DIRECTIONS, DIR_META, byId, estDur, variantLabel } from "@/lib/services";
+import { TEAM, canDo } from "@/data/team";
+import { ALL, DIRECTIONS, byId, estDur, variantLabel } from "@/lib/services";
 import { durText, money } from "@/lib/format";
 import { site } from "@/lib/site";
 import { useStore } from "@/lib/store";
@@ -45,6 +45,8 @@ export function Booking() {
   const [q, setQ] = useState("");
   const [openG, setOpenG] = useState<string | null>(null);
   const [master, setMaster] = useState<number>(0);
+  /** came from a specialist page (?m=) — the procedure list shows only what she performs */
+  const [onlyM, setOnlyM] = useState(false);
   const [date, setDate] = useState<string>("");
   const [time, setTime] = useState<string>("");
   const [name, setName] = useState("");
@@ -58,6 +60,11 @@ export function Booking() {
 
   // preselect from ?s=<variant id> / ?dir=<direction>
   useEffect(() => {
+    const mid = Number(params.get("m"));
+    if (mid && TEAM.some((x) => x.id === mid)) {
+      setMaster(mid);
+      setOnlyM(true);
+    }
     const s = Number(params.get("s"));
     const d = params.get("dir");
     const svc = s ? byId(s) : undefined;
@@ -80,9 +87,9 @@ export function Booking() {
   const minutes = chosen.reduce((s, x) => s + (x.addon ? (x.variant.dur ?? 0) : estDur(x.variant)), 0);
   const main = chosen.filter((x) => !x.addon);
 
-  // masters offered: manual vs device specialists, by the directions of the chosen procedures
-  const kinds = new Set(main.map((x) => DIR_META[x.dir].kind));
-  const masters = TEAM.filter((m) => (kinds.size === 1 && !kinds.has("any") ? kinds.has(m.kind) : true));
+  // masters offered: those who perform every chosen procedure (Altegio staff × services)
+  const able = TEAM.filter((m) => main.every((x) => canDo(m.id, x.id)));
+  const masters = able.length ? able : TEAM;
   const masterObj = TEAM.find((m) => m.id === master);
   useEffect(() => {
     if (master && !masters.some((m) => m.id === master)) setMaster(0);
@@ -120,9 +127,10 @@ export function Booking() {
 
   const list = useMemo(() => {
     const needle = q.trim().toLowerCase();
-    if (needle) return { search: ALL.filter((s) => `${s.name} ${s.group}`.toLowerCase().includes(needle)) };
-    return { dirs: DIRECTIONS.filter((d) => dir === "all" || d.slug === dir) };
-  }, [q, dir]);
+    const mine = (id: number) => !(onlyM && master) || canDo(master, id);
+    if (needle) return { search: ALL.filter((s) => mine(s.id) && `${s.name} ${s.group}`.toLowerCase().includes(needle)), mine, dirs: undefined };
+    return { search: undefined, dirs: DIRECTIONS.filter((d) => (dir === "all" || d.slug === dir) && ALL.some((s) => s.dir === d.slug && mine(s.id))), mine };
+  }, [q, dir, onlyM, master]);
 
   async function submit() {
     if (!ok.every(Boolean) || busy) return;
@@ -233,6 +241,13 @@ export function Booking() {
               <span className="eyebrow">Онлайн-запис</span>
               <h1>Що робимо?</h1>
               <p className="note">Можна обрати кілька процедур. Ціни — за одну процедуру.</p>
+              {onlyM && masterObj && (
+                <div className="bk__who">
+                  <Image src={masterObj.photo} alt="" width={44} height={58} />
+                  <span>Процедури, які виконує <b>{masterObj.name}</b></span>
+                  <button className="link" onClick={() => setOnlyM(false)}>Показати всі</button>
+                </div>
+              )}
               <label className="bk__search">
                 <IconSearch />
                 <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Пошук: лімфодренаж, Starvac, обличчя…" aria-label="Пошук процедури" />
@@ -256,7 +271,8 @@ export function Booking() {
                   list.dirs!.flatMap((d) =>
                     d.groups.map((g) => {
                       const key = `${d.slug}:${g.key}`;
-                      const items = ALL.filter((s) => s.dir === d.slug && s.group === g.title);
+                      const items = ALL.filter((s) => s.dir === d.slug && s.group === g.title && list.mine(s.id));
+                      if (!items.length) return null;
                       const picked = items.filter((s) => sel.includes(s.id)).length;
                       const isOpen = openG === key || (openG === null && dir !== "all" && d.groups[0].key === g.key);
                       return (
@@ -279,7 +295,9 @@ export function Booking() {
             <>
               <span className="eyebrow">Крок 2</span>
               <h1>До кого?</h1>
-              <p className="note">Оберіть майстра або залиште вибір нам — запишемо до вільного спеціаліста відповідного профілю.</p>
+              <p className="note">
+                {able.length ? "Показані спеціалісти, які виконують обрані процедури. Оберіть майстра або залиште вибір нам." : "Обрані процедури виконують різні майстри — адміністратор складе для вас зручний візит."}
+              </p>
               <div className="masters">
                 <button className={`mst${master === 0 ? " is-on" : ""}`} onClick={() => setMaster(0)}>
                   <span className="mst__img"><span className="mst__any"><LogoMark /></span></span>

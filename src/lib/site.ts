@@ -25,6 +25,7 @@ export const NAV = [
   { href: "/poslugy", label: "Послуги та ціни" },
   { href: "/magazyn", label: "Магазин" },
   { href: "/sertyfikaty", label: "Сертифікати" },
+  { href: "/spetsialisty", label: "Спеціалісти" },
   { href: "/pro-studiyu", label: "Про студію" },
   { href: "/kontakty", label: "Контакти" },
 ] as const;

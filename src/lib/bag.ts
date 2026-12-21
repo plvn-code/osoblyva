@@ -9,5 +9,5 @@ export function lineInfo(l: BagLine) {
   }
   const p = productBySlug(l.slug);
   if (!p) return null;
-  return { title: p.name, sub: `${p.brand} · ${p.size}`, price: p.price, photo: `/shop/${p.slug}.jpg`, href: `/magazyn/${p.slug}` };
+  return { title: p.name, sub: `${p.brand} · ${p.size}`, price: p.price, photo: `/products/${p.slug}.jpg`, href: `/magazyn/${p.slug}` };
 }

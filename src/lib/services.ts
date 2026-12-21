@@ -54,3 +54,14 @@ export const variantLabel = (v: Variant) => [v.label, v.dl].filter(Boolean).join
 export const minPrice = (d: Direction) => Math.min(...d.groups.flatMap((g) => g.items.filter((s) => !s.addon).flatMap((s) => s.variants.map((v) => v.price))));
 /** Approximate duration for the booking summary when Altegio has none. */
 export const estDur = (v: Variant) => v.dur ?? 60;
+
+/** The price list narrowed to the given Altegio service ids (e.g. what one specialist performs). */
+export function directionsFor(ids: number[]): Direction[] {
+  const set = new Set(ids);
+  return DIRECTIONS.map((d) => ({
+    ...d,
+    groups: d.groups
+      .map((g) => ({ ...g, items: g.items.map((s) => ({ ...s, variants: s.variants.filter((v) => set.has(v.id)) })).filter((s) => s.variants.length) }))
+      .filter((g) => g.items.length),
+  })).filter((d) => d.groups.length);
+}

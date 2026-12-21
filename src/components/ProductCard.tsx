@@ -12,7 +12,7 @@ export function ProductCard({ p, priority = false }: { p: Product; priority?: bo
   return (
     <article className="pcard">
       <Link href={`/magazyn/${p.slug}`} className="pcard__img">
-        <Image src={`/shop/${p.slug}.jpg`} alt={`${p.brand} ${p.name}`} fill sizes="(max-width: 700px) 50vw, (max-width: 1100px) 33vw, 25vw" priority={priority} />
+        <Image src={`/products/${p.slug}.jpg`} alt={`${p.brand} ${p.name}`} fill sizes="(max-width: 700px) 50vw, (max-width: 1100px) 33vw, 25vw" priority={priority} />
         {(p.isNew || p.hit) && <span className="pcard__tag">{p.isNew ? "Новинка" : "Обирають у студії"}</span>}
       </Link>
       <button className="pcard__add" onClick={() => add(p.slug)} aria-label={`Додати ${p.name} у кошик`}><IconPlus /></button>

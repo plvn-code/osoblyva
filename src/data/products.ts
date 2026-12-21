@@ -1,7 +1,7 @@
 /**
  * DRAFT shop — the studio will send its real list. Brands are the ones the studio already sells (posts: Comfort Zone,
  * La Sultane de Saba, Emi Jay, Bali Body…). Prices are placeholders in ₴. Photos: official packshots re-toned to one
- * backdrop by scripts/products.py → public/shop/<slug>.jpg.
+ * backdrop by scripts/products.py → public/products/<slug>.jpg.
  */
 export type Cat = "face" | "body" | "spa" | "acc";
 export interface Product {

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { TEAM } from "@/data/team";
+import { MasterCard } from "@/components/MasterCard";
 
 export const metadata: Metadata = { title: "Про студію", description: "OSOBLYVA — студія масажу та естетики тіла у Дніпрі: команда, підхід, правила відвідування, OSOBLYVA Community." };
 
@@ -42,15 +43,10 @@ export default function Page() {
               <h2 className="h-lg">Команда</h2>
               <p className="shead__p">Спеціалісти з ручного та апаратного масажу й естетики тіла. Двоє майстрів працюють з остеопатичним підходом.</p>
             </div>
-            <Link href="/zapys" className="link">Записатися до майстра</Link>
+            <Link href="/spetsialisty" className="link">Про кожного спеціаліста</Link>
           </header>
-          <div className="tgrid">
-            {TEAM.map((m) => (
-              <figure key={m.id} className="tm" data-reveal>
-                <span className="tm__img"><Image src={m.photo} alt={m.name} fill sizes="(max-width: 700px) 50vw, 20vw" /></span>
-                <figcaption><b>{m.name}</b><span>{m.role}</span>{m.note && <small>{m.note}</small>}</figcaption>
-              </figure>
-            ))}
+          <div className="mgrid mgrid--5">
+            {TEAM.map((m) => <MasterCard key={m.id} m={m} sizes="(max-width: 700px) 50vw, 20vw" />)}
           </div>
         </div>
       </section>

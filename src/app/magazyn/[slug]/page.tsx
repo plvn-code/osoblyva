@@ -26,7 +26,7 @@ export default async function Page({ params }: { params: Params }) {
       <div className="wrap">
         <p className="crumbs" style={{ padding: "18px 0 26px" }}><Link href="/magazyn">Магазин</Link> / {cat.label}</p>
         <div className="pp">
-          <div className="pp__img"><Image src={`/shop/${p.slug}.jpg`} alt={`${p.brand} ${p.name}`} fill priority sizes="(max-width: 860px) 100vw, 55vw" /></div>
+          <div className="pp__img"><Image src={`/products/${p.slug}.jpg`} alt={`${p.brand} ${p.name}`} fill priority sizes="(max-width: 860px) 100vw, 55vw" /></div>
           <div className="pp__txt">
             <span className="pp__brand">{p.brand}</span>
             <h1>{p.name}</h1>

@@ -131,17 +131,17 @@ export default function Home() {
               <h2 className="h-lg">Команда</h2>
               <p className="shead__p">Майстри з медичною освітою та роками практики. Навчаються у брендів — у Comfort Zone Village в Пармі та на фабриці AROSHA в Італії.</p>
             </div>
-            <Link href="/pro-studiyu#komanda" className="link">Про студію</Link>
+            <Link href="/spetsialisty" className="link">Усі спеціалісти</Link>
           </header>
           <div className="team rail">
             {TEAM.map((m) => (
-              <figure key={m.id} className="tm">
+              <Link key={m.id} href={`/spetsialisty/${m.slug}`} className="tm">
                 <span className="tm__img"><Image src={m.photo} alt={m.name} fill sizes="(max-width: 860px) 58vw, 18vw" /></span>
-                <figcaption>
+                <span className="tm__cap">
                   <b>{m.name}</b>
                   <span>{m.role}</span>
-                </figcaption>
-              </figure>
+                </span>
+              </Link>
             ))}
           </div>
         </div>

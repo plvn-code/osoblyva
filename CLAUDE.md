@@ -16,7 +16,7 @@
 - Майстри: `src/data/team.ts` (фото з Altegio → `public/team/<id>.jpg`; `kind` manual/device — кого пропонувати на кроці «Майстер»).
 - Товари — **чернетка** (клієнтка надішле свій список): `src/data/products.ts`, бренди, які студія вже продає (Comfort Zone,
   La Sultane de Saba, Emi Jay, Bali Body). Ціни-заглушки. Фото: офіційні packshot з Shopify-фідів брендів (`research/{cz,cz2,lsds,emi,bali}.json`)
-  → `scripts/products.py` (перетоновує фон у `BG` = `--card`, однаковий масштаб, вирізає чорний фон La Sultane + тінь) → `public/shop/<slug>.jpg`.
+  → `scripts/products.py` (перетоновує фон у `BG` = `--card`, однаковий масштаб, вирізає чорний фон La Sultane + тінь) → `public/products/<slug>.jpg`.
 - Медіа: кадри й 8-сек. лупи з reels студії → `scripts/media.py` (`STILLS`/`CLIPS`, джерела `research/vid/*.mp4`) → `public/media`, `public/video`.
   CDN-посилання Instagram протухають — для нових кадрів перезняти `~/Desktop/_ig/osoblyva.json` (scrape.js) і `research/media.json`.
 - Лого: SVG з Google Drive клієнтки → `src/components/Logo.tsx` (`LogoFull`, `Wordmark`, `LogoMark`, колір = currentColor). Фірмовий рожевий #FFB4C4.
