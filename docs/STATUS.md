@@ -37,13 +37,22 @@
 - Не виставлено (позначки в прайсі): SOLD OUT — Lip Service, SmartMud Smooth, SmartMud Hydrate, SmartMud Duo Detox + Hydrate,
   Eye Want Cake 5 пар, The Glow Memo, Project: Undereye; coming soon — Firm Believer. Товари fabo поза прайсом не додавали.
 
+## 2026-12-24 — Thalgo
+- 123 картки з прайсу «ТНALGO 2026 Прайс Косметолог.xlsx» (`research/shop/lists/thalgo.xlsx`): лише роздрібні VT-позиції з «Рек. ціна»
+  (кабінетні KT/BT-обʼєми пропущено). Тексти, склад і фото — thalgo.com.ua (WooCommerce Store API, `scripts/shop/thalgo.py` →
+  `thalgo_site.json`); старі артикули прайсу → нові артикули сайту — `TH_ALIAS` у build.py. Еко-запаски — варіант «Еко-запаска»,
+  BB-крем — відтінки Naturel / Doré / Ivory. Лінії = програми прайсу (Source Marine, Cold Cream Marine, Hyalu-Procollagène, …).
+- **Ціни** = звичайна (без знижки) ціна thalgo.com.ua — вона ≈10 % вища за «Рек. ціну» прайсу; якщо на сайті товару немає — «Рек. ціна».
+- Не додано: аромати для приміщень (VT20010, BT16019, BT23003, BT20001), засоби після депіляції VT18007, VT18005, старі
+  антицелюлітні VT17021, VT15027, VT15022 (немає на сайті), Revitalising Marine Scrub VT22008 (немає фото).
+
 ## Питання до клієнтки
 0a. Ціни Comfort Zone = ціни офіційного сайту (бланк € × 49). Якщо курс зміниться — оновити? Рукавичка Кесса (La Sultane) — немає
    в прайсі, поставлено ≈520 ₴; потрібна її роздрібна ціна. Чи потрібні набори «City» та свічка OUD?
 0. **Біо спеціалістів**: досвід, освіта, сертифікати, улюблені процедури — зараз лише факти з Instagram (остеопатичний підхід
    Ольги й Світлани, навчання Яни в AROSHA, Анни в Comfort Zone Village).
 1. **Список товарів** — надішле сама; зараз 27 позицій-чернеток (Comfort Zone, La Sultane de Saba, Emi Jay, Bali Body) з умовними цінами.
-   Чи продаються також AROSHA, Styx, Thalgo, mesoestetic, Patchology (є в постах)?
+   Чи продаються також AROSHA, Styx, mesoestetic (є в постах)? Thalgo: ціни сайту (≈+10 % до «Рек. ціни») чи ціни прайсу?
 2. **Telegram для заявок**: створити бота й дати TOKEN + chat id адміністраторів (зараз заявка копіюється й відкривається дзвінок/Instagram).
 3. **Altegio**: залишаємо запис через сайт → адміністратор, чи підключити віджет/API Altegio з реальними вільними слотами
    (потрібен partner-токен Altegio)?

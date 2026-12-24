@@ -80,13 +80,14 @@ def contain(im):
 def harmonise(im, thr=0.06):
     a = np.asarray(im).astype(np.float32); b = border(a); med = np.median(b, axis=0); spread = np.abs(b - med).max(axis=1)
     uniform = (spread < 18).mean() > 0.9
-    if uniform and med.min() > 200:                       # light studio backdrop → re-tone + rescale
+    tight = (spread < 18).mean() > 0.7 and med.min() > 240   # white packshot cropped tight (touches the edges)
+    if (uniform and med.min() > 200) or tight:                       # light studio backdrop → re-tone + rescale
         a2 = np.clip(a * (np.array(BG) / np.maximum(med, 1)), 0, 255)
         mask = main_part(np.abs(a2 - np.array(BG)).max(axis=2) > 12, thr)
         ys, xs = np.where(mask)
         if len(xs) < 50: return cover(im), 'cover'
         pad = 6; bbox = (max(xs.min() - pad, 0), max(ys.min() - pad, 0), min(xs.max() + pad, im.width), min(ys.max() + pad, im.height))
-        if (bbox[2] - bbox[0]) * (bbox[3] - bbox[1]) > 0.92 * im.width * im.height: return cover(im), 'cover'
+        if not tight and (bbox[2] - bbox[0]) * (bbox[3] - bbox[1]) > 0.92 * im.width * im.height: return cover(im), 'cover'
         m = Image.fromarray((mask * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(5))
         return place(Image.fromarray(a2.astype(np.uint8)), m, bbox, False), 'light'
     if uniform and med.max() < 30:                        # black backdrop → cut out

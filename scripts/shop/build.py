@@ -472,6 +472,136 @@ for base, g in pt_groups.items():
     add('patchology', slugify(name), name, g['ua'], line, area, rows[0]['size'] if len(rows) == 1 else '', rows[0]['price'], desc, sections,
         imgs[:5], variants, src=f['url'], sku=rows[0]['sku'])
 
+# ───────────────────────── Thalgo ─────────────────────────
+# Scope = retail (VT) rows of the studio's «Прайс Косметолог» (research/shop/lists/thalgo.xlsx); cabinet sizes (KT/BT without
+# a recommended price) are not for sale. Texts/photos/prices: thalgo.com.ua (Store API + toggles, scripts/shop/thalgo.py) —
+# the site's regular prices are ~10% above the list's «Рек. ціна» (newer); rows the site lacks keep the list price.
+from xlsx import read as _xlsx
+TH_SITE = {}
+_thn = lambda s: re.sub(r'(?<=\d)O|O(?=\d)', '0', (s or '').upper().replace(' ', '').replace('В', 'B').replace('Т', 'T').replace('К', 'K'))
+for p in load('thalgo_site.json'):
+    for k in re.split(r'[,/ ]+', p['sku'] or ''):
+        if k: TH_SITE[_thn(k)] = p
+TH_ALIAS = {'VT17001': 'VT25042', 'VT22005': 'VT23017', 'VT22031': 'VT26006', 'VT22017': 'VT25018', 'VT20008': 'VT25009',
+            'VT20006': 'VT25010', 'VT22018': 'VT25011', 'VT22019': 'VT25012', 'VT20009': 'VT25016', 'VT20014': 'VT25017',
+            'VT19013': 'VT24005', 'VT19019': 'VT24017'}
+TH_LINES = [('ОЧИЩЕННЯ ДЛЯ', 'Очищення', 'face'), ('ГЛИБОКЕ ОЧИЩЕННЯ', 'Відлущення', 'face'), ('ДИНАМІЗАЦІЯ', 'Очищення', 'face'),
+            ('МЕЗО МАСКИ', 'Shot Masks', 'face'), ("ФРАНЦУЗЬКА РИВ'ЄРА З ММВ", "Французька Рив'єра", 'body'), ('МОРСЬКА ЧИСТОТА', 'Pureté Marine', 'face'),
+            ('CICA MARINE', 'Cica Marine', 'face'), ('ХОЛОДНИЙ МОРСЬКИЙ', 'Cold Cream Marine', 'face'), ('МОРСЬКЕ ДЖЕРЕЛО', 'Source Marine', 'face'),
+            ('ДОГЛЯД  ДЛЯ ЧОЛОВІКІВ', 'Thalgomen', 'face'), ('ДОГЛЯД ДЛЯ ЧОЛОВІКІВ', 'Thalgomen', 'face'), ('ОМОЛОДЖУЮЧА ОСВІТЛЮЮЧА', 'Lumière Marine', 'face'),
+            ('МОРСЬКІ ПІЛІНГИ', 'Морські пілінги', 'face'), ('ПРОГРАМА  АКТИВНА СПІРУЛІНА', 'Spiruline Boost', 'face'),
+            ('ПРОГРАМА  ГІАЛУ', 'Hyalu-Procollagène', 'face'), ('ПРОГРАМА  КРЕМНІЄВИЙ', 'Silicium Lift', 'face'),
+            ('ПРОГРАМА МОРСЬКА ПИШНІСТЬ', 'Exception Marine', 'face'), ('РИТУАЛ  СКАРБИ', 'Prodige des Océans', 'face'),
+            ('ДЛЯ ОБЛИЧЧЯ', "Сонце Рив'єри", 'sun'), ('ПІСЛЯ ЗАСМАГИ', "Сонце Рив'єри", 'sun'),
+            ('ОЧИЩЕННЯ / ЕКСФОЛІАЦІЯ', 'Очищення тіла', 'body'), ('ДОГЛЯД ДЛЯ СУХОЇ', 'Живлення тіла', 'body'), ('ХОЛОДНЕ ОБГОРТАННЯ', 'Легкість ніг', 'body'),
+            ("РИТУАЛ ФРАНЦУЗСЬКА", "Французька Рив'єра", 'body'), ('СПА-РИТУАЛ  ІНДІЙСЬКИЙ', 'Індійський океан', 'body'),
+            ('СПА-РИТУАЛ  ОСТРОВИ', 'Острови Тихого океану', 'body'), ('ЗАСОБИ ПІСЛЯ ДЕПІЛЯЦІЇ', 'Після депіляції', 'body'),
+            ('ПРОГРАМА  ІНТЕГРАТИВНЕ', 'Схуднення', 'body'), ("ТРАВ'ЯНІ НАСТОЇ", "Трав'яні настої", 'inner'), ('НУТРИЦЕВТИКИ', 'Нутрицевтики', 'inner')]
+
+
+def th_line(header):
+    h = header.upper()
+    for pre, line, area in TH_LINES:
+        if h.startswith(pre.upper()): return line, area
+    return None
+
+
+def th_split(full):
+    full = re.sub(r'\s*новинка(\s*20\d\d)?\s*$', '', full, flags=re.I).strip()
+    toks = full.split(' '); i = len(toks)
+    while i > 0 and not re.search(r'[А-ЯҐЄІЇа-яґєії]', toks[i - 1]): i -= 1
+    en = ' '.join(toks[i:]).strip(' -()'); ua = ' '.join(toks[:i]).strip()
+    ua = re.sub(r'\s*\(?\d+\s*днів\)?.*$', '', ua).strip() if 'днів' in ua else ua
+    ua = ua[:1].upper() + ua[1:].lower() if ua else ''
+    ua = re.sub(r'\bspf\b', 'SPF', ua); ua = re.sub(r'\bvit c\b', 'Vit C', ua, flags=re.I); ua = ua.replace('вв крем', 'BB крем')
+    return en, ua
+
+
+def th_title(n):
+    n = html.unescape(n).replace('ECO-REFILL', '').replace('REFILL', '').strip(' -')
+    keep = {'SPF', 'SOS', 'BB', 'SPF50', 'SPF30', 'SPF50+', '24H', 'H', 'PRO'}
+    return ' '.join(w if w in keep or re.search(r'\d', w) else w.capitalize() for w in n.split())
+
+
+th_rows, header, name, seen = [], '', None, set()
+for r in _xlsx(os.path.join(R, 'lists', 'thalgo.xlsx'))['Лист1']:
+    r = (r + [None] * 9)[:9]
+    if r[0] and not r[1] and not r[2]:
+        lh = th_line(r[0].strip())
+        if lh: header = lh
+        continue
+    if r[2]: name = ' '.join(r[2].split())
+    if not r[1] or r[1] == 'Артикул' or not r[5] or not header: continue
+    k = _thn(r[1])
+    if k in seen: continue
+    seen.add(k)
+    th_rows.append({'sku': k, 'name': name, 'size': (r[3] or '').strip(), 'rrp': int(float(r[5])), 'line': header[0], 'area': header[1]})
+
+groups = []
+for row in th_rows:
+    refill = 'запаска' in row['size'].lower()
+    bb = 'BB cream' in row['name']
+    if (refill or bb) and groups and (groups[-1]['name'] == row['name'] or (bb and 'BB cream' in groups[-1]['name'])):
+        groups[-1]['rows'].append(row)
+    else:
+        groups.append({'name': row['name'], 'rows': [row], 'line': row['line'], 'area': row['area']})
+
+TH_NAME = {'VT20005': 'Hydra-Marine 24H Smoothing Eye Fluid', 'VT21014': 'Anti-Fatigue Serum for Eyes', 'VT24001': 'Invisible Perfecting Shield SPF 50',
+           'VT19009': 'Spiruline Boost', 'VT24006': 'Wrinkle Correcting Gel-Cream', 'VT19016': 'Collagène 10 000 Wrinkle Correcting',
+           'VT22046': 'Lifting Correcting Eye Cream', 'VT21025': 'Lifting Correcting Serum', 'VT21020': 'Lifting Correcting Cream',
+           'VT21023': 'Lifting Firming Rich Cream', 'VT21019': 'Lifting Firming Night Cream', 'VT18004': 'Eyelid Lifting Cream',
+           'VT18003': 'Intensive Redensifying Serum', 'VT18001': 'Redensifying Cream', 'VT18002': 'Redensifying Rich Cream',
+           'VT23001': 'Age Protect Melting Fluid SPF 50', 'VT23002': 'Age Protect Melting Fluid SPF 30', 'VT23003': 'Moisturising Milky Spray SPF 50+',
+           'VT23004': 'Beautifying Suncare Oil SPF 30', 'VT20009': 'Revitalising Night Cream', 'VT25002': 'Spray for Feather-Light Legs',
+           'VT15028': 'Défi Fermeté High Performance Firming Cream', 'VT22007': 'Exfoliating Marine Soap', 'VT19014': 'Wrinkle Correcting Eye Patches',
+           'VT24012': 'Detoxifying Cleansing Gel', 'VT18026': 'Micro-Peeling Water Essence', 'VT22003': 'Infusion Minceur', 'VT22001': 'Infusion Drainage',
+           'VT22002': 'Infusion Sérénité', 'VT16035': "L'Océane Plasma Marin Hypertonique", 'VT14029': 'Imperfection Corrector'}
+TH_SUB = {'VT20005': 'Розгладжуюча емульсія для контуру очей', 'VT23018': 'Маска SOS комфорт', 'VT18026': 'Мікропілінг водна есенція',
+          'VT21025': 'Ліфтингова зміцнююча сироватка з Vit C', 'VT21020': 'Підтягуючий зміцнюючий крем для обличчя з Vit C',
+          'VT22046': 'Підтягуючий зміцнюючий крем для контуру очей з Vit C', 'VT21023': 'Інтенсивний підтягуючий зміцнюючий крем з Vit C',
+          'VT21019': 'Інтенсивний підтягуючий нічний крем з Vit C', 'VT20009': 'Зволожуючий нічний крем', 'VT15001': 'Зволожуюче молочко для тіла 24H',
+          'VT23021': 'Інтенсивний поживний крем для тіла 24H', 'VT15028': 'Ліфтинг-крем Défi Fermeté', 'VT16035': 'Живильна морська питна вода',
+          'VT21007': 'Очищуюче гель-масло для зняття макіяжу', 'VT15051': 'Ніжний гомаж', 'VT19009': 'Напій «Активна спіруліна» детокс + anti-age',
+          'VT23001': 'Омолоджуюча тануча емульсія SPF 50', 'VT23002': 'Омолоджуюча тануча емульсія SPF 30', 'VT23003': 'Зволожуючий молочний спрей SPF 50+',
+          'VT23004': 'Олія для засмаги SPF 30', 'VT24001': 'Щоденний захист від УФ-променів SPF 50', 'VT22022': 'Енергетичний гель-крем',
+          'VT13001': ''}
+TH_IMG = {}  # filled below for products whose Store API record has no image
+TH_SKIP = {'VT20010', 'BT16019', 'BT23003', 'BT20001', 'VT18007', 'VT18005', 'VT17021', 'VT15027', 'VT15022'}
+for g in groups:
+    rows = [x for x in g['rows'] if x['sku'] not in TH_SKIP]
+    if not rows: print('  skip Thalgo (no page/photo on thalgo.com.ua):', g['name'][:70]); continue
+    main = rows[0]
+    site = TH_SITE.get(TH_ALIAS.get(main['sku'], main['sku']))
+    if not site: print('  skip Thalgo (no site match):', main['sku'], g['name'][:60]); continue
+    en, ua = th_split(g['name'])
+    bb = 'BB cream' in g['name']
+    name = 'BB Cream SPF 15' if bb else (en or th_title(site['name']))
+    name = re.sub(r'\s+', ' ', name.replace('Sleping', 'Sleeping').replace('Timе', 'Time').replace('Ingrorown', 'Ingrown')).strip()
+    if bb: ua = 'BB крем SPF 15'
+    name = TH_NAME.get(main['sku'], name); ua = TH_SUB.get(main['sku'], ua)
+    ua = re.sub(r'(?<=[а-яієїґ])0|0(?=[а-яієїґ])', 'о', ua)
+    price_of = lambda x: (int(TH_SITE[TH_ALIAS.get(x['sku'], x['sku'])]['prices']['regular_price']) // 100) if TH_ALIAS.get(x['sku'], x['sku']) in TH_SITE else x['rrp']
+    def size_of(x):
+        sz = x['size'].replace('мл', ' мл').replace('гр', ' г').replace('  ', ' ').strip()
+        return sz
+    variants = []
+    if len(rows) > 1:
+        for x in rows:
+            if bb: lab = {'VT17012': 'Naturel', 'VT17010': 'Doré', 'VT17011': 'Ivory'}.get(x['sku'], x['sku'])
+            elif 'запаска' in x['size'].lower(): lab = 'Еко-запаска'
+            else: lab = size_of(x)
+            variants.append({'key': slugify(lab) or x['sku'].lower(), 'label': lab, 'size': size_of(rows[0]) if 'запаска' in x['size'].lower() else size_of(x),
+                             'price': price_of(x), 'sku': x['sku'],
+                             'img': (TH_SITE[TH_ALIAS.get(x['sku'], x['sku'])]['images'] or [{}])[0].get('src') if TH_ALIAS.get(x['sku'], x['sku']) in TH_SITE else None})
+    desc = clean_lines(site['description']) or clean_lines(site['short_description'])
+    tg = site.get('toggles') or {}
+    sections = [sec('Активні інгредієнти', [t.strip() for t in re.split(r'\s(?=[А-ЯҐЄІЇA-Z][^,]{2,40}:)', tg.get('Активні інгредієнти', '')) if t.strip()]),
+                sec('Склад', [tg['Інгредієнти']] if tg.get('Інгредієнти') else [])]
+    area = 'home' if 'аромат для кабінету' in g['name'].lower() else ('acc' if 'ролик' in g['name'].lower() else g['area'])
+    imgs = [i['src'] for i in site['images']] or TH_IMG.get(main['sku'], [])
+    add('thalgo', slugify(name) + '-' + main['sku'].lower(), name, ua, g['line'], area, '' if variants else size_of(main), min(price_of(x) for x in rows),
+        desc, sections, imgs[:4], variants, src=site['permalink'], sku=main['sku'])
+
 # ───────────────────────── output ─────────────────────────
 seen = set()
 for p in P:
@@ -481,5 +611,5 @@ json.dump(P, open(os.path.join(R, 'catalog_raw.json'), 'w'), ensure_ascii=False,
 from collections import Counter
 print('products', len(P), Counter(p['brand'] for p in P))
 print('variants', sum(len(p['variants']) for p in P))
-for b in ('comfort-zone', 'bali-body', 'la-sultane-de-saba', 'colorescience', 'emi-jay', 'patchology'):
+for b in ('comfort-zone', 'bali-body', 'la-sultane-de-saba', 'colorescience', 'emi-jay', 'patchology', 'thalgo'):
     print(b, Counter((p['line'], p['area']) for p in P if p['brand'] == b).most_common(40))

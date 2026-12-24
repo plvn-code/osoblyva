@@ -3,8 +3,8 @@
  * scripts/shop/{cz,bali,colorescience}.py + build.py + images.py from the brands' Ukrainian sites (texts, photos, regular
  * prices) and the studio's own price lists (full assortment, retail prices).
  */
-export type BrandId = "comfort-zone" | "la-sultane-de-saba" | "colorescience" | "bali-body" | "emi-jay" | "patchology";
-export type Area = "face" | "body" | "sun" | "makeup" | "home" | "sets" | "acc";
+export type BrandId = "comfort-zone" | "la-sultane-de-saba" | "colorescience" | "bali-body" | "emi-jay" | "patchology" | "thalgo";
+export type Area = "face" | "body" | "sun" | "makeup" | "home" | "sets" | "acc" | "inner";
 
 export interface Brand {
   id: BrandId;
@@ -97,6 +97,19 @@ export const BRANDS: Brand[] = [
     linesLabel: "Лінії",
     cover: "/products/patchology/flashpatch-eye-gels.jpg",
   },
+  {
+    id: "thalgo",
+    name: "Thalgo",
+    origin: "Франція",
+    tagline: "La beauté marine",
+    intro: [
+      "Французький бренд морської косметики, заснований у 1964 році: Thalgo першим перетворив силу океану — водорості, морську воду, мінерали й мікроводорості — на професійний догляд за шкірою. Сьогодні бренд працює у SPA та косметологічних кабінетах більш ніж 90 країн.",
+      "Програми для обличчя — від зволоження Source Marine і живлення Cold Cream Marine до антивікових Hyalu-Procollagène, Silicium Lift, Exception Marine і Prodige des Océans; ритуали для тіла «Морські подорожі», догляд за фігурою, сонцезахист і морські нутрицевтики. Підкажемо, як продовжити ефект процедур удома.",
+    ],
+    lines: ["Очищення", "Відлущення", "Shot Masks", "Pureté Marine", "Cica Marine", "Cold Cream Marine", "Source Marine", "Lumière Marine", "Морські пілінги", "Spiruline Boost", "Hyalu-Procollagène", "Silicium Lift", "Exception Marine", "Prodige des Océans", "Thalgomen", "Сонце Рив'єри", "Очищення тіла", "Живлення тіла", "Легкість ніг", "Французька Рив'єра", "Індійський океан", "Острови Тихого океану", "Схуднення", "Трав'яні настої", "Нутрицевтики"],
+    linesLabel: "Програми",
+    cover: "/products/thalgo/hydrating-melting-cream-vt22018.jpg",
+  },
 ];
 
 export const AREAS: { id: Area; label: string }[] = [
@@ -107,6 +120,7 @@ export const AREAS: { id: Area; label: string }[] = [
   { id: "home", label: "Аромати й дім" },
   { id: "sets", label: "Набори" },
   { id: "acc", label: "Аксесуари" },
+  { id: "inner", label: "Нутрицевтики" },
 ];
 
 export const brandById = (id: string) => BRANDS.find((b) => b.id === id);
