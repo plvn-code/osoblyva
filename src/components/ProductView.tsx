@@ -36,7 +36,7 @@ export function ProductView({ slug, name, gallery, price, size, variants, initia
         <p className="pp__price">{money(v ? v.price : price)}{sizeLabel && <span> · {sizeLabel}</span>}</p>
         {variants.length > 0 && (
           <div className="pp__vars">
-            <span className="pp__vt">{shade ? "Відтінок" : "Обʼєм"}{v?.label && shade ? `: ${v.label}` : ""}</span>
+            <span className="pp__vt">{shade ? "Відтінок" : variants.some((x) => /пар|шт/.test(x.label)) ? "Кількість" : "Обʼєм"}{v?.label && shade ? `: ${v.label}` : ""}</span>
             <div className="seg">
               {variants.map((x) => (
                 <button key={x.key} className={`chip${x.key === vk ? " chip--on" : ""}`} onClick={() => { setVk(x.key); setShot(0); }}>{x.label || x.size}</button>

@@ -403,6 +403,75 @@ for r in load('emijay.json'):
     if k in done or 'sticker' in n.lower(): continue
     done.add(k); ej_add(n, r['price'])
 
+# ───────────────────────── Patchology ─────────────────────────
+# Scope = the official distributor's price list (research/shop/lists/patchology.csv, RRP); SOLD OUT / coming soon rows skipped.
+# Texts/photos: fabo.ua (Nuxt state, scraped in Chrome → research/shop/patchology_fabo.json). Pack sizes → variants.
+import csv as _csv
+PT_FABO = {str(x['id']): x for x in load('patchology_fabo.json')}
+PT_MAP = {'FlashPatch Eye Gels': 2111, 'FlashPatch Restoring Night Eye Gels': 2112, 'FlashPatch Illuminating Eye Gels': 4816,
+          'moodpatch Perk Up': 963, 'moodpatch Chill Mode': 961, 'Exfoliate Mate Mask': 12102, 'Press Reset Soothing Mask': 12103,
+          'Beauty Sleep Hydrogel Mask': 6455, 'Bubbly Hydrogel Mask': 6456, 'Iced Hydrogel Mask': 8821, 'Rosé Eye Gel': 4827,
+          'Rosé Sheet Masque 2 Pack Duo': 4832, 'Serve Chilled Rosé Fingers': 8822, 'Serve Chilled Rosé Toes': 8823,
+          'Serve Chilled Bubbly Eye Gels': 6174, 'Serve Chilled Iced Eye Gels': 8832, "Rose' Lip Mask": 11051, 'Lip Service': 13122,
+          'Firm Believer Neck & Décolleté Treatment': 14131, 'PoshPeel PediCure': 968, 'Hydrate Sheet Mask Duo': 2115,
+          'Illuminate Sheet Mask Duo': 2114, 'SmartMud Detox': 2117, 'SmartMud Smooth': 11053, 'SmartMud Calm': 11054,
+          'SmartMud Hydrate': 11055, 'SmartMud Duo - Detox + Hydrate': 11065, 'SmartMud Duo - Smooth + Calm': 11066,
+          'Alll Eyes On You': 4822, 'On The Fly Facial Kit': 11627, 'Eye Want Cake Limited Edition Smoothing & Hydrating Eye Gels': 13571,
+          'Skincare Booster™ Firm + Smooth': 13568, 'Skin Remedy Soothing Eye Gel': 15099, 'Skin Remedy Barrier Boosting Sheet Mask': 15102,
+          'Skin Remedy Calm & Protect Mist': 15103, 'Cool Crush Extra-Depuffing Hydrogel Eye Patches': 18643,
+          'Cool Crush Extra-Depuffing Hydrogel Face Mask': 18648, 'The Glow Memo': 18760, 'Hydration 101': 18761, 'Project: Undereye': 18762,
+          'I Do Crew': 19404, 'Something Blue Eye Gel Kit': 19405, 'Holiday Treats 2.0': 20819, 'Patching All The Way 4.0': 20674, 'Mistletoes': 20673}
+PT_BODY = {8822, 8823, 968}
+
+
+def pt_base(n):
+    n = n.strip()
+    n = re.sub(r'\s*-\s*(\d+\s*Pairs|Single)$', '', n, flags=re.I)
+    n = re.sub(r'\s+(Single|5-Pack)$', '', n, flags=re.I)
+    return n.replace('Smoothing & Hydrating Eye Gels', 'Smoothing & Hydrating Eye Gels').strip()
+
+
+def pt_size(v):
+    v = v.strip().lower()
+    m = re.match(r'([\d.]+)\s*(pair|piece|ml|kit)', v)
+    if not m: return v
+    n, u = m.groups(); n = n.rstrip('0').rstrip('.') if '.' in n else n
+    if u == 'pair': return f'{n} пар' if n not in ('1',) else '1 пара'
+    if u == 'piece': return f'{n} шт'
+    if u == 'kit': return 'набір'
+    return f'{n} мл'.replace('.', ',')
+
+
+pt_groups = {}
+for r in _csv.reader(open(os.path.join(R, 'lists', 'patchology.csv'))):
+    if len(r) < 10 or not r[4] or r[1] == 'Назва англ.': continue
+    note = (r[9] or '').strip().lower()
+    if 'sold out' in note or 'coming soon' in note: print('  skip Patchology (' + note + '):', r[1]); continue
+    base = pt_base(r[1])
+    if base.startswith('Eye Want Cake'): base = 'Eye Want Cake Limited Edition Smoothing & Hydrating Eye Gels'
+    if base == 'Skin Remedy Soothing Eye Gels': base = 'Skin Remedy Soothing Eye Gel'
+    g = pt_groups.setdefault(base, {'ua': r[2].strip(), 'line': r[3].strip(), 'rows': [], 'new': False})
+    g['rows'].append({'sku': r[4].strip(), 'size': pt_size(r[6]), 'price': int(re.sub(r'\D', '', r[8]))})
+    if 'new' in note: g['new'] = True
+
+for base, g in pt_groups.items():
+    fid = PT_MAP.get(base) or PT_MAP.get(base.replace(' Single', ''))
+    f = PT_FABO.get(str(fid))
+    if not f: print('  skip Patchology (no fabo match):', base); continue
+    desc = clean_lines(f.get('description'))
+    sections = []
+    for key, title in (('advantages', 'Переваги'), ('recommendations', 'Як застосовувати'), ('add_info', 'Результати'), ('ingredients', 'Склад')):
+        if f.get(key): sections.append(sec(title, clean_lines(f[key]['value'])))
+    if f.get('active'): sections.insert(1, sec('Активні інгредієнти', f['active']))
+    imgs = [i['url'] for i in f['images'] if not i.get('life')] + [i['url'] for i in f['images'] if i.get('life')]
+    rows = sorted(g['rows'], key=lambda x: x['price'])
+    name = base.replace('Eye Want Cake Limited Edition Smoothing & Hydrating Eye Gels', 'Eye Want Cake').replace('Alll', 'All').replace("Rose' Lip Mask", 'Rosé Lip Mask').replace('moodpatch', 'Moodpatch')
+    line = g['line'].replace('Holiday Kits', 'Набори').replace('Kits', 'Набори')
+    area = 'sets' if line == 'Набори' else ('body' if fid in PT_BODY else 'face')
+    variants = [{'key': slugify(x['size']) or x['sku'].lower(), 'label': x['size'], 'size': x['size'], 'price': x['price'], 'sku': x['sku']} for x in rows] if len(rows) > 1 else []
+    add('patchology', slugify(name), name, g['ua'], line, area, rows[0]['size'] if len(rows) == 1 else '', rows[0]['price'], desc, sections,
+        imgs[:5], variants, src=f['url'], sku=rows[0]['sku'])
+
 # ───────────────────────── output ─────────────────────────
 seen = set()
 for p in P:
@@ -412,5 +481,5 @@ json.dump(P, open(os.path.join(R, 'catalog_raw.json'), 'w'), ensure_ascii=False,
 from collections import Counter
 print('products', len(P), Counter(p['brand'] for p in P))
 print('variants', sum(len(p['variants']) for p in P))
-for b in ('comfort-zone', 'bali-body', 'la-sultane-de-saba', 'colorescience', 'emi-jay'):
+for b in ('comfort-zone', 'bali-body', 'la-sultane-de-saba', 'colorescience', 'emi-jay', 'patchology'):
     print(b, Counter((p['line'], p['area']) for p in P if p['brand'] == b).most_common(40))

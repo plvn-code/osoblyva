@@ -31,6 +31,12 @@
 - Не додано (немає фото ніде): Petite Effing Clip Cherry Kiss, Petite Effing Clip Blueberry, Styling Brush Pink Chantilly.
 - Червоні рядки прайсу збережено з позначкою `red` у catalog_raw.json — що вони означають (немає в наявності / знято)?
 
+## 2026-12-24 — Patchology
+- 38 карток (55 рядків прайсу офіційного дистрибʼютора ТОВ «Професіонал Кеа», `research/shop/lists/patchology.csv`, РРЦ;
+  пачки 5/15/30 пар — варіанти однієї картки). Тексти й фото — fabo.ua (Nuxt, знято через Chrome → `patchology_fabo.json`).
+- Не виставлено (позначки в прайсі): SOLD OUT — Lip Service, SmartMud Smooth, SmartMud Hydrate, SmartMud Duo Detox + Hydrate,
+  Eye Want Cake 5 пар, The Glow Memo, Project: Undereye; coming soon — Firm Believer. Товари fabo поза прайсом не додавали.
+
 ## Питання до клієнтки
 0a. Ціни Comfort Zone = ціни офіційного сайту (бланк € × 49). Якщо курс зміниться — оновити? Рукавичка Кесса (La Sultane) — немає
    в прайсі, поставлено ≈520 ₴; потрібна її роздрібна ціна. Чи потрібні набори «City» та свічка OUD?

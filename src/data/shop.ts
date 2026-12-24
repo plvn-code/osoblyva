@@ -3,7 +3,7 @@
  * scripts/shop/{cz,bali,colorescience}.py + build.py + images.py from the brands' Ukrainian sites (texts, photos, regular
  * prices) and the studio's own price lists (full assortment, retail prices).
  */
-export type BrandId = "comfort-zone" | "la-sultane-de-saba" | "colorescience" | "bali-body" | "emi-jay";
+export type BrandId = "comfort-zone" | "la-sultane-de-saba" | "colorescience" | "bali-body" | "emi-jay" | "patchology";
 export type Area = "face" | "body" | "sun" | "makeup" | "home" | "sets" | "acc";
 
 export interface Brand {
@@ -83,6 +83,19 @@ export const BRANDS: Brand[] = [
     lines: ["Big Effing Clip", "Sweetheart Clip", "Lil Effing Clip", "Petite Effing Clip", "Half Moon · Mini Moon", "Super Bloom", "Baby Sets", "Popstar Clips", "Papillon Clip", "Резинки", "Щітки та гребінці", "Косметички та маски"],
     linesLabel: "Моделі",
     cover: "/products/emi-jay/big-effing-clip-in-s-more-love.jpg",
+  },
+  {
+    id: "patchology",
+    name: "Patchology",
+    origin: "США",
+    tagline: "Патчі та маски миттєвої дії",
+    intro: [
+      "Американський бренд, який народився з медичних розробок: фахівці, що створювали патчі для хірургії, застосували свої знання в косметиці. Так зʼявилися патчі й маски Patchology — догляд, який дає видимий результат за 5–10 хвилин.",
+      "Гідрогелеві та тканинні патчі для зони навколо очей, маски для обличчя, рук і ніг, детокс-маски SmartMud і святкові набори — з пептидами, колагеном, гіалуроновою кислотою, кофеїном і рослинними екстрактами.",
+    ],
+    lines: ["FlashPatch", "Moodpatch", "Serve Chilled", "Hydrogel", "Moodmask", "RareCycle", "SmartMud", "Skin Remedy", "Limited Life", "Special Treatments", "Набори"],
+    linesLabel: "Лінії",
+    cover: "/products/patchology/flashpatch-eye-gels.jpg",
   },
 ];
 
