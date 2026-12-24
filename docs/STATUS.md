@@ -24,6 +24,13 @@
 - Не перенесено: 5 лімітованих наборів Comfort Zone «City» (Blue Horizons, Lanterns, Serenity, Sunset, Ochre) — їх немає на сайті
   бренду й немає фото; міні-пробники Colorescience (foil, без роздрібної ціни); свічка La Sultane OUD (немає у фіді дистрибʼютора).
 
+## 2026-12-24 — Emi Jay
+- 160 позицій: усі рядки прайсу (`scripts/shop/emijay_list.py`, РРЦ) + 14 моделей, які є в дистрибʼютора (thebeautyburo.com.ua,
+  `bali.py emi-jay emijay`), але немає в прайсі. Позиції без сторінки в дистрибʼютора — фото з emijay.com, текст від тієї ж моделі.
+  Лінії = моделі (Big Effing, Sweetheart, Lil, Petite, …), колекції (Toasted Sugar, Lychee Baby, Angel Hold, Eyelet) — у підзаголовку.
+- Не додано (немає фото ніде): Petite Effing Clip Cherry Kiss, Petite Effing Clip Blueberry, Styling Brush Pink Chantilly.
+- Червоні рядки прайсу збережено з позначкою `red` у catalog_raw.json — що вони означають (немає в наявності / знято)?
+
 ## Питання до клієнтки
 0a. Ціни Comfort Zone = ціни офіційного сайту (бланк € × 49). Якщо курс зміниться — оновити? Рукавичка Кесса (La Sultane) — немає
    в прайсі, поставлено ≈520 ₴; потрібна її роздрібна ціна. Чи потрібні набори «City» та свічка OUD?

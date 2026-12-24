@@ -3,7 +3,7 @@
 
 Main photos on a plain studio backdrop (light or black) are re-toned to the card backdrop (BG = --card in CSS) and scaled
 the same way, so every card looks like one set; lifestyle photos are kept and cropped to 4:5.
-usage: images.py [--force]"""
+usage: images.py [--force] [--only=<brand>]"""
 import hashlib, io, json, os, sys, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
@@ -16,6 +16,7 @@ BG = (244, 243, 243)
 W, H = 900, 1125
 FILL_H, AREA = 0.64, 0.25
 FORCE = '--force' in sys.argv
+ONLY = next((a.split('=', 1)[1] for a in sys.argv if a.startswith('--only=')), None)  # process one brand, reuse the others' files
 UA = {'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'}
 
 
@@ -106,6 +107,13 @@ def job(p):
     brand, slug = p['brand'], p['slug']
     base = f'/products/{brand}/{slug}'
     res = {'img': None, 'img2': None, 'vimg': {}, 'mode': None}
+    if ONLY and brand != ONLY:
+        ex = lambda rel: os.path.exists(os.path.join(ROOT, 'public' + rel))
+        if ex(base + '.jpg'): res['img'] = base + '.jpg'
+        if ex(base + '-2.jpg'): res['img2'] = base + '-2.jpg'
+        for v in p['variants']:
+            if ex(f"{base}--{v['key']}.jpg"): res['vimg'][v['key']] = f"{base}--{v['key']}.jpg"
+        return res
     # main photo = first packshot on a plain backdrop among the first images; the next other photo goes to the gallery
     cands = [(u, fetch(u)) for u in p['images'][:5]]
     cands = [(u, f) for u, f in cands if f]

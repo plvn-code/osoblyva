@@ -17,7 +17,7 @@
   `src/data/staff-services.json` (Altegio staff × services, `scripts/staff.py`). Розділ `/spetsialisty` + `/spetsialisty/<slug>`, запис `/zapys?m=<id>`.
   Next кешує оптимізовані фото за URL — при заміні фото міняй імʼя файлу.
 - Магазин (2026-12-24): **повний асортимент брендів** за прайсами клієнтки — Comfort Zone, La Sultane de Saba, Colorescience,
-  Bali Body (327 товарів + відтінки/обʼєми). Структура: `/magazyn` (бренди) → `/magazyn/<brand>` (опис бренду, фільтри
+  Bali Body, Emi Jay (487 товарів + відтінки/обʼєми). Структура: `/magazyn` (бренди) → `/magazyn/<brand>` (опис бренду, фільтри
   Обличчя/Тіло/…, лінії/аромати, пошук) → `/magazyn/<brand>/<slug>` (`?v=<variant>`). Бренди й тексти — `src/data/shop.ts`.
   Конвеєр: `scripts/shop/cz.py` (comfortzoneskin.com.ua, артикул = код у бланку, ціна БЕЗ знижки), `bali.py` (thebeautyburo),
   `colorescience.py` (lullaby.ua, old_price) + `research/shop/colorescience_ua.json` (WC API colorescience.com.ua), La Sultane —
@@ -44,7 +44,7 @@
 npx tsc --noEmit && npm run lint           # має бути чисто
 PY=~/Desktop/nudes/research/.venv/bin/python
 python3 -I scripts/shop/cz.py && python3 -I scripts/shop/bali.py && python3 -I scripts/shop/colorescience.py
-python3 -I scripts/shop/build.py && $PY -I scripts/shop/images.py   # каталог магазину
+python3 -I scripts/shop/build.py && $PY -I scripts/shop/images.py [--only=<brand>]   # каталог магазину (bali.py emi-jay emijay — Emi Jay)
 $PY -I scripts/media.py [name]             # кадри/відео з reels
 node ~/Desktop/_ig/cdpshot.mjs <url> <out.png> <width> [mobile=1]   # скриншоти (0 = desktop)
 ```

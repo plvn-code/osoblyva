@@ -36,6 +36,6 @@ export function linesOf(brand: BrandId) {
 }
 
 /** Hand-picked for the home page and the shop landing: bestsellers across brands (by article / slug). */
-const PICKS = ["12107", "12200", "11987", "3700448606075", "brush-on-shield", "LMSSE", "B3614", "3700448608154", "12108", "face-shield-flex", "3700448602404", "12416"];
+const PICKS = ["12107", "12200", "11987", "3700448606075", "brush-on-shield", "LMSSE", "big-effing-clip-in-s-more-love", "3700448608154", "12108", "face-shield-flex", "3700448602404", "12416"];
 export const picks = () =>
   PICKS.map((k) => PRODUCTS.find((p) => p.sku === k || p.slug === k)).filter((p): p is Product => Boolean(p));

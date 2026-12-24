@@ -28,7 +28,7 @@ export function ShopGrid({ cards, lines, linesLabel, showBrand = false }: { card
   return (
     <>
       <div className="shopbar">
-        <div className="tabs" role="tablist" aria-label="Розділ">
+        <div className="tabs" role="tablist" aria-label="Розділ" style={areas.length < 2 ? { visibility: "hidden" } : undefined}>
           <button className={area === "all" ? "is-on" : undefined} onClick={() => { setArea("all"); setLine("all"); }}>Усі</button>
           {areas.map((a) => (
             <button key={a.id} className={area === a.id ? "is-on" : undefined} onClick={() => { setArea(a.id); setLine("all"); }}>{a.label}</button>

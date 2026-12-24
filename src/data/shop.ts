@@ -3,7 +3,7 @@
  * scripts/shop/{cz,bali,colorescience}.py + build.py + images.py from the brands' Ukrainian sites (texts, photos, regular
  * prices) and the studio's own price lists (full assortment, retail prices).
  */
-export type BrandId = "comfort-zone" | "la-sultane-de-saba" | "colorescience" | "bali-body";
+export type BrandId = "comfort-zone" | "la-sultane-de-saba" | "colorescience" | "bali-body" | "emi-jay";
 export type Area = "face" | "body" | "sun" | "makeup" | "home" | "sets" | "acc";
 
 export interface Brand {
@@ -70,6 +70,19 @@ export const BRANDS: Brand[] = [
     lines: ["Автозасмага для тіла", "Автозасмага для обличчя", "Сонцезахисні засоби", "Догляд за тілом", "Аксесуари"],
     linesLabel: "Категорії",
     cover: "/products/bali-body/light-medium-self-tanning-mousse-lmsse.jpg",
+  },
+  {
+    id: "emi-jay",
+    name: "Emi Jay",
+    origin: "США · Лос-Анджелес",
+    tagline: "Аксесуари для волосся",
+    intro: [
+      "Бренд аксесуарів для волосся з Лос-Анджелеса, який прославився культовими крабиками Big Effing Clip — достатньо великими, щоб утримати густе волосся, і достатньо гарними, щоб носити їх щодня.",
+      "Крабики всіх розмірів, заколки Popstar і Papillon, квіти Super Bloom, шовкові й вʼязані резинки, щітки з натуральної щетини та косметички — у ніжних відтінках і лімітованих колекціях Toasted Sugar, Lychee Baby, Angel Hold.",
+    ],
+    lines: ["Big Effing Clip", "Sweetheart Clip", "Lil Effing Clip", "Petite Effing Clip", "Half Moon · Mini Moon", "Super Bloom", "Baby Sets", "Popstar Clips", "Papillon Clip", "Резинки", "Щітки та гребінці", "Косметички та маски"],
+    linesLabel: "Моделі",
+    cover: "/products/emi-jay/big-effing-clip-in-s-more-love.jpg",
   },
 ];
 

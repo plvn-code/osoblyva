@@ -332,6 +332,77 @@ for key, title, sub, line, area, vars_, pat, ua_id in CS:
         [] if one else [{'key': v['key'], 'label': v['label'], 'size': v['size'], 'price': v['price'], 'img': v['img']} for v in variants],
         src='https://lullaby.ua/brands/colorescience')
 
+# ───────────────────────── Emi Jay ─────────────────────────
+# Scope = the studio's price list (scripts/shop/emijay_list.py) + extra models sold by the distributor (The Beauty Buro).
+# Texts/photos: thebeautyburo.com.ua; models it doesn't carry — photos from emijay.com, text from the same model in another colour.
+import sys as _sys
+_sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from emijay_list import ROWS as EJ_ROWS
+EJ_TYPES = [  # (name prefix, line, Ukrainian kind)
+    ('Big Effing Clip', 'Big Effing Clip', 'Великий крабик для волосся'), ('Lil Effing Clip', 'Lil Effing Clip', 'Середній крабик для волосся'),
+    ('Petite Effing Clip', 'Petite Effing Clip', 'Маленький крабик для волосся'), ('Sweetheart Clip', 'Sweetheart Clip', 'Крабик для волосся'),
+    ('Half Moon Clip', 'Half Moon · Mini Moon', 'Крабик-півмісяць для волосся'), ('Mini Cloud Clip', 'Half Moon · Mini Moon', 'Міні крабик для волосся'),
+    ('Mini Moon Clip', 'Half Moon · Mini Moon', 'Міні крабик для волосся'), ('Miss Super Bloom', 'Super Bloom', 'Крабик-квітка для волосся'),
+    ('Baby Super Bloom', 'Baby Sets', 'Набір міні-крабиків'), ('Baby Heart', 'Baby Sets', 'Набір міні-крабиків'),
+    ('Super Bloom Clip', 'Super Bloom', 'Заколка-квітка для волосся'), ('Midi Blossom', 'Super Bloom', 'Заколка-квітка для волосся'),
+    ('Cloud Popstar', 'Popstar Clips', 'Набір заколок для волосся'), ('Popstar Clips', 'Popstar Clips', 'Набір заколок для волосся'),
+    ('Papillon Clip', 'Papillon Clip', 'Заколка-метелик для волосся'), ('Cozy Scrunchie', 'Резинки', 'Резинка для волосся'),
+    ('Bamboo Paddle Brush', 'Щітки та гребінці', 'Бамбукова щітка для волосся'), ('Mini Bamboo Paddle Brush', 'Щітки та гребінці', 'Міні бамбукова щітка для волосся'),
+    ('Flat Brush', 'Щітки та гребінці', 'Овальна щітка для волосся'), ('Mini Boar Bristle Brush', 'Щітки та гребінці', 'Міні щітка з натуральною щетиною'),
+    ('Styling Brush', 'Щітки та гребінці', 'Щітка для укладання волосся'), ('Detangling Comb', 'Щітки та гребінці', 'Гребінець для волосся'),
+    ('Sweet Dreams Eye Mask', 'Косметички та маски', 'Маска для сну'), ('Cozy Pouch', 'Косметички та маски', 'Мʼяка косметичка'),
+    ('Linen Pouch', 'Косметички та маски', 'Лляна косметичка'), ('On The Way Vanity Case', 'Косметички та маски', 'Косметичка-бʼюті кейс'),
+]
+
+
+def ej_type(name):
+    for pre, line, kind in sorted(EJ_TYPES, key=lambda t: -len(t[0])):
+        if name.startswith(pre): return line, kind, pre
+    return 'Аксесуари', 'Аксесуар для волосся', name.split(' in ')[0]
+
+
+ej_norm = lambda s: re.sub(r'[^a-z0-9]', '', s.lower().replace('mini cloud', 'mini moon').replace('cottta', 'cotta').replace('’', "'").replace(' in ', ' '))
+ej_cut = lambda n: re.split(r'\s[-–]\s', n.replace('\xa0', ' ').replace('Emi Jay ', ''))[0].strip()
+EJ_SITE = {ej_norm(ej_cut(r['name'])): r for r in load('emijay.json')}
+EJ_OFF = {}
+for o in load('emijay_official.json'): EJ_OFF.setdefault(ej_norm(o['title']), o)
+EJ_ORDER = {'Toasted Sugar': 'колекція Toasted Sugar', 'The Eyelet Essentials': 'колекція The Eyelet Essentials', 'Lychee Baby': 'колекція Lychee Baby', 'Angel Hold': 'колекція Angel Hold'}
+ej_by_model = {}
+for r in load('emijay.json'):
+    ej_by_model.setdefault(ej_type(ej_cut(r['name']))[2], r)
+
+
+def ej_add(name, rrp, section=None, red=False):
+    line, kind, model = ej_type(name)
+    site = EJ_SITE.get(ej_norm(name))
+    if site:
+        sec_ = site['sections']; desc = sec_.get('Опис') or next(iter(sec_.values()), [])
+        images, src, price = site['images'][:5], site['url'], site['price'] or rrp
+        others = [sec('Склад', sec_.get('Склад', [])), sec('Як використовувати', sec_.get('Застосування', []) or sec_.get('Спосіб застосування', []))]
+    else:
+        o = EJ_OFF.get(ej_norm(name))
+        if not o: print('  skip Emi Jay (no photo):', name); return
+        twin = ej_by_model.get(model)
+        desc = (twin['sections'].get('Опис') if twin else None) or [f'{kind} Emi Jay — культова модель бренду з Лос-Анджелеса.']
+        others = [sec('Склад', twin['sections'].get('Склад', []))] if twin else []
+        images, src, price = [i['src'] for i in o['images'][:4]], 'https://emijay.com/products/' + o['handle'], rrp
+    colour = name.split(' in ', 1)[1] if ' in ' in name else ''
+    sub = kind + (f' · {EJ_ORDER[section]}' if section in EJ_ORDER else '')
+    p0 = len(P)
+    add('emi-jay', slugify(name), name, sub, line, 'acc', '', price, desc, others, images, src=src, sku=colour)
+    if len(P) > p0 and red: P[-1]['red'] = True
+
+
+done = set()
+for r in EJ_ROWS:
+    k = ej_norm(r['name'])
+    if k in done: continue
+    done.add(k); ej_add(r['name'], r['rrp'], r['section'], r['red'])
+for r in load('emijay.json'):
+    n = ej_cut(r['name']); k = ej_norm(n)
+    if k in done or 'sticker' in n.lower(): continue
+    done.add(k); ej_add(n, r['price'])
+
 # ───────────────────────── output ─────────────────────────
 seen = set()
 for p in P:
@@ -341,5 +412,5 @@ json.dump(P, open(os.path.join(R, 'catalog_raw.json'), 'w'), ensure_ascii=False,
 from collections import Counter
 print('products', len(P), Counter(p['brand'] for p in P))
 print('variants', sum(len(p['variants']) for p in P))
-for b in ('comfort-zone', 'bali-body', 'la-sultane-de-saba', 'colorescience'):
+for b in ('comfort-zone', 'bali-body', 'la-sultane-de-saba', 'colorescience', 'emi-jay'):
     print(b, Counter((p['line'], p['area']) for p in P if p['brand'] == b).most_common(40))
