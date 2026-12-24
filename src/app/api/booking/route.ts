@@ -41,7 +41,7 @@ export async function POST(req: Request) {
     ...lines,
     `Разом: ${money(total)}`,
     `Дата: ${d}.${m}.${y} о ${time}`,
-    `Майстер: ${master ? master.name : "будь-який"}`,
+    `Спеціаліст: ${master ? master.name : "будь-який"}`,
     `Ім’я: ${name}`,
     `Телефон: ${phone}`,
     `Зв’язок: ${channel}`,

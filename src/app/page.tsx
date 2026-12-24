@@ -68,7 +68,7 @@ export default function Home() {
             <h2 className="h-lg">Запис за хвилину</h2>
             <ul className="steps">
               <li><b>Процедура</b><span>80+ послуг з цінами та тривалістю</span></li>
-              <li><b>Майстер</b><span>конкретний спеціаліст або будь-хто вільний</span></li>
+              <li><b>Спеціаліст</b><span>конкретна людина з команди або будь-хто вільний</span></li>
               <li><b>День і час</b><span>щодня з 9:00 до 20:00</span></li>
               <li><b>Підтвердження</b><span>адміністратор зв’яжеться з вами</span></li>
             </ul>
@@ -85,7 +85,7 @@ export default function Home() {
           <header className="shead" data-reveal>
             <div>
               <h2 className="h-lg">Домашній догляд</h2>
-              <p className="shead__p">Засоби, з якими працюють наші майстри, — для ваших ритуалів удома.</p>
+              <p className="shead__p">Засоби, з якими працюють наші спеціалісти, — для ваших ритуалів удома.</p>
             </div>
             <Link href="/magazyn" className="link">Перейти до магазину</Link>
           </header>
@@ -127,7 +127,7 @@ export default function Home() {
           <header className="shead" data-reveal>
             <div>
               <h2 className="h-lg">Команда</h2>
-              <p className="shead__p">Майстри з медичною освітою та роками практики. Навчаються у брендів — у Comfort Zone Village в Пармі та на фабриці AROSHA в Італії.</p>
+              <p className="shead__p">Спеціалісти з медичною освітою та роками практики. Навчаються у брендів — у Comfort Zone Village в Пармі та на фабриці AROSHA в Італії.</p>
             </div>
             <Link href="/spetsialisty" className="link">Усі спеціалісти</Link>
           </header>

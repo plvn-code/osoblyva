@@ -29,8 +29,14 @@ DIRS = [
     ('spa-rytualy', 'SPA-ритуали', [('spa', 'Ритуали для тіла, рук і ніг', None)]),
 ]
 
+# the studio calls its team «спеціалісти», not «майстри» (client request 2026-12-25)
+MASTER = [(r'\bМайстер\b', 'Спеціаліст'), (r'\bмайстер\b', 'спеціаліст'), (r'\bмайстри\b', 'спеціалісти'), (r'\bМайстри\b', 'Спеціалісти'),
+          (r'\bмайстрів\b', 'спеціалістів'), (r'\bмайстра\b', 'спеціаліста')]
+
+
 def fix(t):
     for a, b in FIX.items(): t = t.replace(a, b)
+    for a, b in MASTER: t = re.sub(a, b, t)
     return re.sub(r'\s+', ' ', t).strip()
 
 def dur_of(s):

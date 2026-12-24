@@ -28,7 +28,7 @@ export const BRANDS: Brand[] = [
     tagline: "Conscious skin science",
     intro: [
       "Італійський бренд професійної косметики з Парми, частина Davines Group і сертифікована B Corporation. Comfort Zone поєднує клінічно доведену ефективність, високий відсоток інгредієнтів природного походження та відповідальне ставлення до планети.",
-      "Саме на засобах Comfort Zone наші майстри проводять догляди за обличчям і тілом, а майстриня Анна навчалася в Comfort Zone Village у Пармі. Підкажемо, як продовжити ефект процедур удома.",
+      "Саме на засобах Comfort Zone наші спеціалісти проводять догляди за обличчям і тілом, а Анна навчалася в Comfort Zone Village у Пармі. Підкажемо, як продовжити ефект процедур удома.",
     ],
     lines: ["Sublime Skin", "Hydramemory", "Skin Regimen", "Luminant", "Remedy", "Renight", "Active Pureness", "Essential", "Body Strategist", "Tranquillity", "Specialist", "Sun Soul", "Набори", "Аксесуари"],
     linesLabel: "Лінії",

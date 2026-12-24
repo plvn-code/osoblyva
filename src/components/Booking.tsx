@@ -16,7 +16,7 @@ import { LogoMark } from "./Logo";
  * Online booking in four steps (pied-de-poule flow): procedure → master → day & time → contacts.
  * The request goes to the admins' Telegram (/api/booking); they confirm the exact slot in Altegio and call back.
  */
-const STEPS = ["Процедура", "Майстер", "Час", "Контакти"];
+const STEPS = ["Процедура", "Спеціаліст", "Час", "Контакти"];
 const CHANNELS = [
   { id: "call", label: "Дзвінок" },
   { id: "telegram", label: "Telegram" },
@@ -168,11 +168,11 @@ export function Booking() {
           <p className="lead">
             {done.direct
               ? "Щоб закріпити час, надішліть запит адміністратору — зателефонуйте або напишіть нам в Instagram. Текст запиту вже скопійовано."
-              : `Адміністратор перевірить розклад майстрів і зв’яжеться з вами${channel === "call" ? " телефоном" : ` у ${CHANNELS.find((c) => c.id === channel)?.label}`} протягом робочого дня, щоб підтвердити запис.`}
+              : `Адміністратор перевірить розклад спеціалістів і зв’яжеться з вами${channel === "call" ? " телефоном" : ` у ${CHANNELS.find((c) => c.id === channel)?.label}`} протягом робочого дня, щоб підтвердити запис.`}
           </p>
           <div className="done__card">
             {chosen.map((x) => `${x.name}${variantLabel(x.variant) ? ` (${variantLabel(x.variant)})` : ""}`).join("\n")}
-            {"\n"}{dateText}, {time} · {masterObj ? masterObj.name : "будь-який майстер"}
+            {"\n"}{dateText}, {time} · {masterObj ? masterObj.name : "будь-який спеціаліст"}
             {"\n"}Разом: {money(total)}
           </div>
           <p className="note" style={{ marginTop: 18 }}>За годину до та після масажу не бажано їсти. Якщо плани зміняться — попередьте адміністратора завчасно.</p>
@@ -208,7 +208,7 @@ export function Booking() {
           ))}
         </ul>
       )}
-      {step > 0 && <div className="sum__row"><span>Майстер</span><b>{masterObj ? masterObj.name : "Будь-який вільний"}</b></div>}
+      {step > 0 && <div className="sum__row"><span>Спеціаліст</span><b>{masterObj ? masterObj.name : "Будь-який вільний"}</b></div>}
       {date && time && <div className="sum__row"><span>Дата й час</span><b>{dateText}, {time}</b></div>}
       {minutes > 0 && <div className="sum__row"><span>Тривалість</span><b>≈ {durText(minutes)}</b></div>}
       <div className="sum__total"><span>Разом</span><span>{money(total)}</span></div>
@@ -296,12 +296,12 @@ export function Booking() {
               <span className="eyebrow">Крок 2</span>
               <h1>До кого?</h1>
               <p className="note">
-                {able.length ? "Показані спеціалісти, які виконують обрані процедури. Оберіть майстра або залиште вибір нам." : "Обрані процедури виконують різні майстри — адміністратор складе для вас зручний візит."}
+                {able.length ? "Показані спеціалісти, які виконують обрані процедури. Оберіть спеціаліста або залиште вибір нам." : "Обрані процедури виконують різні спеціалісти — адміністратор складе для вас зручний візит."}
               </p>
               <div className="masters">
                 <button className={`mst${master === 0 ? " is-on" : ""}`} onClick={() => setMaster(0)}>
                   <span className="mst__img"><span className="mst__any"><LogoMark /></span></span>
-                  <span className="mst__t"><b>Будь-який майстер</b><span>Найближчий вільний час</span></span>
+                  <span className="mst__t"><b>Будь-який спеціаліст</b><span>Найближчий вільний час</span></span>
                 </button>
                 {masters.map((m) => (
                   <button key={m.id} className={`mst${master === m.id ? " is-on" : ""}`} onClick={() => setMaster(m.id)}>

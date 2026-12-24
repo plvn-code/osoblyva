@@ -596,8 +596,13 @@ ul { margin: 0; padding: 0; list-style: none; }
 .brands-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 18px; padding-bottom: clamp(24px, 4vw, 56px); }
 .brands-grid > .btile { grid-column: span 2; }
 /* incomplete last row of two → two wide tiles */
-.brands-grid > .btile:nth-child(3n+1):nth-last-child(2), .brands-grid > .btile:nth-child(3n+2):last-child { grid-column: span 3; }
+@media (min-width: 901px) { .brands-grid > .btile:nth-child(3n+1):nth-last-child(2), .brands-grid > .btile:nth-child(3n+2):last-child { grid-column: span 3; } }
 @media (max-width: 1200px) { .brands-grid > .btile { grid-template-columns: 1fr; } .brands-grid > .btile .btile__img { min-height: 220px; } }
+/* brand index under the shop title — every brand visible at once */
+.bindex { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 30px; margin-top: clamp(22px, 3vw, 34px); }
+.bindex a { font-size: 11px; letter-spacing: .24em; text-transform: uppercase; font-weight: 400; color: var(--ink-2); padding-bottom: 4px; border-bottom: 1px solid transparent; transition: color .3s, border-color .3s; }
+.bindex a:hover { color: var(--ink); border-color: var(--pink-d); }
+@media (max-width: 600px) { .bindex { gap: 10px 20px; } .bindex a { font-size: 10.5px; letter-spacing: .18em; } }
 .btile { position: relative; display: grid; grid-template-columns: 1fr 1fr; background: var(--card); min-height: clamp(260px, 30vw, 420px); overflow: hidden; }
 .btile__img { position: relative; }
 .btile__img img { object-fit: contain; transition: transform 1.2s var(--ease); }
@@ -610,7 +615,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .btile__n i { font-style: normal; display: inline-block; transition: transform .3s; }
 .btile:hover .btile__n i { transform: translateX(5px); }
 @media (max-width: 900px) { .brands-grid { grid-template-columns: 1fr; } .brands-grid > .btile { grid-column: auto; grid-template-columns: 1fr 1fr; } }
-@media (max-width: 520px) { .btile { grid-template-columns: 1fr 1.1fr; min-height: 220px; } }
+@media (max-width: 520px) { .btile { grid-template-columns: 1fr 1.25fr; min-height: 168px; } .brands-grid { gap: 12px; } .brands-grid > .btile .btile__img { min-height: 168px; } .btile__txt { gap: 6px; padding: 18px 18px 18px 6px; } .btile__name { font-size: 25px; } .btile__n { margin-top: 8px; } }
 
 .bhead { padding-top: calc(var(--hdr) + 24px); }
 .bhead .crumbs { padding: 0 0 clamp(24px, 4vw, 48px); }

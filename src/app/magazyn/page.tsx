@@ -8,18 +8,17 @@ import { plural } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "Магазин",
-  description: "Професійна косметика брендів студії OSOBLYVA: Comfort Zone, La Sultane de Saba, Colorescience, Bali Body. Самовивіз у Дніпрі або Нова Пошта.",
+  description: `Професійна косметика для домашнього догляду: ${BRANDS.map((b) => b.name).join(", ")}. Самовивіз у Дніпрі або Нова Пошта.`,
 };
 
 export default function Page() {
   return (
     <>
       <header className="phead wrap wrap--narrow">
-        <span className="eyebrow">Магазин студії</span>
         <h1 className="h-xl">Домашній догляд</h1>
-        <p className="lead">
-          Бренди, з якими працюють наші майстри. У студії — найпопулярніші позиції, а будь-який засіб із повного асортименту бренду замовимо й надішлемо вам.
-        </p>
+        <nav className="bindex" aria-label="Бренди">
+          {BRANDS.map((b) => <Link key={b.id} href={`/magazyn/${b.id}`}>{b.name}</Link>)}
+        </nav>
       </header>
       <section className="wrap brands-grid">
         {BRANDS.map((b) => {
