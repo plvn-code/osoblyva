@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CERT_AMOUNTS } from "@/data/products";
+import { CERT_AMOUNTS } from "@/data/shop";
 import { useStore } from "@/lib/store";
 import { LogoMark } from "./Logo";
 
@@ -28,7 +28,7 @@ export function CertPicker() {
             <button key={a} className={`chip${amount === a ? " chip--on" : ""}`} onClick={() => setAmount(a)}>{fmt(a)} ₴</button>
           ))}
         </div>
-        <div className="row"><button className="btn btn--dark" onClick={() => add("cert", amount)}>Додати в кошик · {fmt(amount)} ₴</button></div>
+        <div className="row"><button className="btn btn--dark" onClick={() => add("cert", { amount })}>Додати в кошик · {fmt(amount)} ₴</button></div>
         <p className="note" style={{ marginTop: 18 }}>Сертифікат на конкретну процедуру або SPA-ритуал — вкажіть її в коментарі до замовлення, адміністратор оформить.</p>
       </div>
     </div>

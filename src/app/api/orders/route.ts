@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { CERT_AMOUNTS, productBySlug } from "@/data/products";
+import { CERT_AMOUNTS, brandById } from "@/data/shop";
+import { PRODUCTS } from "@/lib/catalog";
 import { money } from "@/lib/format";
 import { esc, limited, notifyAdmins, str, tgConfigured } from "@/lib/telegram";
 
@@ -23,8 +24,13 @@ export async function POST(req: Request) {
         const amount = Number(l.amount);
         return CERT_AMOUNTS.includes(amount) ? { title: `Подарунковий сертифікат ${money(amount)}`, price: amount, qty } : null;
       }
-      const p = productBySlug(str(l.slug, 60));
-      return p ? { title: `${p.brand} ${p.name}, ${p.size}`, price: p.price, qty } : null;
+      const p = PRODUCTS.find((x) => x.slug === str(l.slug, 90));
+      if (!p) return null;
+      const v = l.variant ? p.variants.find((x) => x.key === str(l.variant, 60)) : undefined;
+      if (l.variant && !v) return null;
+      const size = v?.size || p.size;
+      const opt = v && v.label && v.label !== size ? v.label : "";
+      return { title: [`${brandById(p.brand)?.name} ${p.name}`, opt, size].filter(Boolean).join(", "), price: v ? v.price : p.price, qty };
     })
     .filter((x): x is { title: string; price: number; qty: number } => Boolean(x));
 

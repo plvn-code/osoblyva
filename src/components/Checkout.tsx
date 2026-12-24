@@ -46,7 +46,7 @@ export function Checkout() {
       const res = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ lines: bag.map((l) => ({ slug: l.slug, amount: l.amount, qty: l.qty })), name, phone, delivery, city, branch, pay, comment, website: "" }),
+        body: JSON.stringify({ lines: bag.map((l) => ({ slug: l.slug, variant: l.variant, amount: l.amount, qty: l.qty })), name, phone, delivery, city, branch, pay, comment, website: "" }),
       });
       const data = await res.json();
       if (!data.ok) throw new Error(data.error || "Помилка");

@@ -16,9 +16,15 @@
 - Спеціалісти: `src/data/team.ts` (студійні фото від клієнтки → `public/team/<slug>.jpg`, 3:4), хто що виконує —
   `src/data/staff-services.json` (Altegio staff × services, `scripts/staff.py`). Розділ `/spetsialisty` + `/spetsialisty/<slug>`, запис `/zapys?m=<id>`.
   Next кешує оптимізовані фото за URL — при заміні фото міняй імʼя файлу.
-- Товари — **чернетка** (клієнтка надішле свій список): `src/data/products.ts`, бренди, які студія вже продає (Comfort Zone,
-  La Sultane de Saba, Emi Jay, Bali Body). Ціни-заглушки. Фото: офіційні packshot з Shopify-фідів брендів (`research/{cz,cz2,lsds,emi,bali}.json`)
-  → `scripts/products.py` (перетоновує фон у `BG` = `--card`, однаковий масштаб, вирізає чорний фон La Sultane + тінь) → `public/products/<slug>.jpg`.
+- Магазин (2026-12-24): **повний асортимент брендів** за прайсами клієнтки — Comfort Zone, La Sultane de Saba, Colorescience,
+  Bali Body (327 товарів + відтінки/обʼєми). Структура: `/magazyn` (бренди) → `/magazyn/<brand>` (опис бренду, фільтри
+  Обличчя/Тіло/…, лінії/аромати, пошук) → `/magazyn/<brand>/<slug>` (`?v=<variant>`). Бренди й тексти — `src/data/shop.ts`.
+  Конвеєр: `scripts/shop/cz.py` (comfortzoneskin.com.ua, артикул = код у бланку, ціна БЕЗ знижки), `bali.py` (thebeautyburo),
+  `colorescience.py` (lullaby.ua, old_price) + `research/shop/colorescience_ua.json` (WC API colorescience.com.ua), La Sultane —
+  Shopify-фід sinklitbeauty-partners.com.ua (за Cloudflare → тільки через Playwright у Chrome: fetch `/products.json`, зберегти в
+  `research/shop/lsds_feed.json`; там ОПТ — роздріб з прайсу через таблицю `W2R` у build.py) → `build.py` (`catalog_raw.json`) →
+  `images.py` (packshot на однаковий фон `BG` = `--card`, масштаб; для Bali — офіційні фото balibodyco) → `src/data/catalog.json`
+  (сервер) + `catalog-index.json` (кошик). Позиції бланку, яких немає на сайтах, — ціна з бланку (CZ: € × 49, Colorescience: $ × 46).
 - Медіа: кадри й 8-сек. лупи з reels студії → `scripts/media.py` (`STILLS`/`CLIPS`, джерела `research/vid/*.mp4`) → `public/media`, `public/video`.
   CDN-посилання Instagram протухають — для нових кадрів перезняти `~/Desktop/_ig/osoblyva.json` (scrape.js) і `research/media.json`.
 - Лого: SVG з Google Drive клієнтки → `src/components/Logo.tsx` (`LogoFull`, `Wordmark`, `LogoMark`), частини фарбуються CSS-змінними
@@ -37,7 +43,8 @@
 ./scripts/restart.sh                       # build + restart на порту з .port
 npx tsc --noEmit && npm run lint           # має бути чисто
 PY=~/Desktop/nudes/research/.venv/bin/python
-$PY -I scripts/products.py [slug]          # фото товарів
+python3 -I scripts/shop/cz.py && python3 -I scripts/shop/bali.py && python3 -I scripts/shop/colorescience.py
+python3 -I scripts/shop/build.py && $PY -I scripts/shop/images.py   # каталог магазину
 $PY -I scripts/media.py [name]             # кадри/відео з reels
 node ~/Desktop/_ig/cdpshot.mjs <url> <out.png> <width> [mobile=1]   # скриншоти (0 = desktop)
 ```

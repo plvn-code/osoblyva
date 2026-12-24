@@ -4,15 +4,13 @@ import { Hero } from "@/components/Hero";
 import { ProductCard } from "@/components/ProductCard";
 import { LogoMark } from "@/components/Logo";
 import { IconArrow } from "@/components/Icons";
-import { PRODUCTS, BRANDS } from "@/data/products";
+import { BRANDS } from "@/data/shop";
+import { card, picks } from "@/lib/catalog";
 import { TEAM } from "@/data/team";
 import { DIRECTIONS, DIR_META, minPrice } from "@/lib/services";
 import { money } from "@/lib/format";
 import { site } from "@/lib/site";
 
-const SHOP = ["cz-sublime-serum", "cz-thermo-cream", "lsds-body-milk-rose", "cz-tranq-candle", "cz-hydra-sorbet", "lsds-edp-rose", "cz-dry-brush", "emi-clip-pink"]
-  .map((s) => PRODUCTS.find((p) => p.slug === s)!)
-  .filter(Boolean);
 
 export default function Home() {
   return (
@@ -92,9 +90,9 @@ export default function Home() {
             <Link href="/magazyn" className="link">Перейти до магазину</Link>
           </header>
           <div className="pgrid pgrid--rail">
-            {SHOP.map((p) => <ProductCard key={p.slug} p={p} />)}
+            {picks().slice(0, 8).map((p) => <ProductCard key={p.slug} p={card(p)} showBrand />)}
           </div>
-          <p className="brands" data-reveal>{BRANDS.join("   ·   ")}   ·   AROSHA   ·   Styx   ·   Bruno Vassari</p>
+          <p className="brands" data-reveal>{BRANDS.map((b) => <Link key={b.id} href={`/magazyn/${b.id}`}>{b.name}</Link>)}</p>
         </div>
       </section>
 

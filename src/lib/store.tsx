@@ -10,6 +10,8 @@ export interface BagLine {
   key: string;
   /** product slug, or "cert" for a gift certificate */
   slug: string;
+  /** variant key (shade / size) */
+  variant?: string;
   /** certificate amount in ₴ (only for certificates) */
   amount?: number;
   qty: number;
@@ -23,7 +25,7 @@ interface StoreValue {
   bagOpen: boolean;
   openBag: () => void;
   closeBag: () => void;
-  add: (slug: string, amount?: number) => void;
+  add: (slug: string, opts?: { amount?: number; variant?: string }) => void;
   setQty: (key: string, qty: number) => void;
   remove: (key: string) => void;
   clearBag: () => void;
@@ -31,7 +33,7 @@ interface StoreValue {
   saveContact: (c: Contact) => void;
 }
 
-const K = { bag: "osoblyva.bag.v1", contact: "osoblyva.contact.v1" };
+const K = { bag: "osoblyva.bag.v2", contact: "osoblyva.contact.v1" };
 function read<T>(key: string, fallback: T): T {
   try {
     const raw = localStorage.getItem(key);
@@ -68,12 +70,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     document.documentElement.classList.toggle("is-locked", bagOpen);
   }, [bagOpen]);
 
-  const add = useCallback((slug: string, amount?: number) => {
-    const key = amount ? `${slug}:${amount}` : slug;
+  const add = useCallback((slug: string, opts: { amount?: number; variant?: string } = {}) => {
+    const { amount, variant } = opts;
+    const key = amount ? `${slug}:${amount}` : variant ? `${slug}|${variant}` : slug;
     setBag((prev) => {
       const hit = prev.find((l) => l.key === key);
       if (hit) return prev.map((l) => (l.key === key ? { ...l, qty: Math.min(9, l.qty + 1) } : l));
-      return [...prev, { key, slug, amount, qty: 1 }];
+      return [...prev, { key, slug, amount, variant, qty: 1 }];
     });
     setBagOpen(true);
   }, []);

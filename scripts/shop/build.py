@@ -1,0 +1,345 @@
+"""Unified shop catalogue from the brands' sites + the studio's price lists (2026-12-24).
+
+Sources (research/shop/*.json, made by cz.py / bali.py / colorescience.py and the La Sultane Shopify feed):
+  Comfort Zone  — comfortzoneskin.com.ua: article (= code in the studio's list), REGULAR price (not the sale), texts, photos
+  Bali Body     — thebeautyburo.com.ua: sku (= article in the list), price, texts, photos
+  Colorescience — lullaby.ua (regular price, texts, shade photos) + colorescience.com.ua (texts/photos of the rest);
+                  missing prices = recommended USD from the list × 46 (lullaby's own ratio)
+  La Sultane    — sinklitbeauty-partners.com.ua feed (barcode, texts, photos); RETAIL price from the list (wholesale→retail)
+Output: research/shop/catalog_raw.json (products with remote image URLs) — then images.py downloads/harmonises photos and
+writes src/data/catalog.json + catalog-index.json.
+"""
+import json, os, re, html, unicodedata
+
+R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'research', 'shop')
+load = lambda n: json.load(open(os.path.join(R, n)))
+ROOT = os.path.join(R, '..', '..')
+
+
+def clean_lines(t):
+    t = re.sub(r'\[[^\]]*\]', ' ', t or '')                     # WPBakery shortcodes
+    t = re.sub(r'</?(p|li|br|h\d|div|tr)[^>]*>', '\n', t)
+    t = html.unescape(re.sub(r'<[^>]+>', ' ', t)).replace(' ', ' ').replace('”', '"')
+    out = []
+    for l in t.split('\n'):
+        l = re.sub(r'\s+', ' ', l).strip(' -–•')
+        if l and l not in out: out.append(l)
+    return out
+
+
+def slugify(s):
+    tr = dict(zip('абвгґдеєжзиіїйклмнопрстуфхцчшщьюяэыё', ['a','b','v','h','g','d','e','ie','zh','z','y','i','i','i','k','l','m','n','o','p','r','s','t','u','f','kh','ts','ch','sh','shch','','iu','ia','e','y','e']))
+    s = ''.join(tr.get(c, c) for c in s.lower())
+    s = unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode()
+    return re.sub(r'[^a-z0-9]+', '-', s).strip('-')[:70]
+
+
+def sec(title, items):
+    items = [i for i in items if i]
+    return {'title': title, 'items': items} if items else None
+
+
+P = []  # products
+
+
+def add(brand, slug, name, sub, line, area, size, price, desc, sections, images, variants=None, src='', sku=''):
+    if not price or not images: print('  skip (no price/photo):', brand, name); return
+    P.append({'brand': brand, 'slug': slug, 'name': name, 'sub': sub, 'line': line, 'area': area, 'size': size, 'price': price,
+              'sku': sku, 'desc': desc, 'sections': [s for s in sections if s], 'images': images,
+              'variants': variants or [], 'src': src})
+
+
+# ───────────────────────── Comfort Zone ─────────────────────────
+# volumes from the studio's list (by article)
+CZ_VOL = {'12099': '200 мл', '12100': '150 мл', '12101': '200 мл', '12102': '200 мл', '12011': '60 мл', '12103': '60 мл', '12104': '150 мл',
+          '12097': '60 мл', '12098': '15 мл', '11943': '200 мл', '12095': '200 мл', '12096': '30 мл', '12720': '2 шт', '12359': '7 × 2 мл',
+          '12106': '60 мл', '12107': '50 мл', '12108': '30 мл', '12109': '15 мл', '12262': '100 мл', '12356': '30 мл', '12357': '50 мл',
+          '12572': '60 мл', '12495': '350 мл', '12631': '10 мл', '12662': '10 мл', '12661': '10 мл', '12685': '1 шт', '12117': '60 мл',
+          '12118': '30 мл', '12119': '60 мл', '12292': '7 × 2 мл', '12111': '150 мл', '12112': '200 мл', '12113': '60 мл', '12114': '60 мл',
+          '12115': '30 мл', '12687': '1 шт', '12648': '60 мл', '12649': '60 мл', '12341': '30 мл', '12342': '30 мл', '12366': '7 × 2 мл',
+          '12462': '100 мл', '12200': '30 мл', '12201': '60 мл', '12202': '30 мл', '12203': '15 мл', '12209': '60 мл', '12220': '60 мл',
+          '12313': '60 мл', '12536': '100 мл', '12537': '30 мл', '12686': '1 шт', '12263': '100 мл', '11897': '100 мл', '11898': '200 мл',
+          '11981': '180 мл', '11982': '200 мл', '11986': '200 мл', '11987': '200 мл', '12176': '200 мл', '12390': '200 мл', '12513': '150 мл',
+          '12625': '270 мл', '12689': '250 мл', '12393': '380 мл', '12717': '200 мл', '12125': '180 мл', '12126': '200 мл', '12127': '200 мл',
+          '12416': '270 мл', '12517': '30 мл', '12518': '50 мл', 'B3614': '280 г', 'B3615': '200 мл', 'B4585': '500 мл', 'B4119': '10 шт',
+          'B5063': '500 мл', 'B4605': '50 мл', '12121': '75 мл', '12162': '200 мл', '12163': '60 мл', '12568': '60 мл', '12272': '150 мл',
+          '12730': '200 мл', '12271': '150 мл', '12492': '150 мл', '12520': '55 г', '12483': '100 мл', '12489': '30 мл', '12485': '30 мл',
+          '12484': '30 мл', '12487': '50 мл', '12491': '50 мл', '12488': '50 мл', '12490': '15 мл', '12486': '40 мл', '12406': '7 × 2 мл',
+          '12493': '75 мл', '12494': '75 мл', '12611': '30 мл', 'B4583': '1 шт'}
+CZ_LINES = ['Essential', 'Active Pureness', 'Hydramemory', 'Renight', 'Remedy', 'Luminant', 'Sublime Skin', 'Skin Regimen', 'Body Strategist',
+            'Tranquillity', 'Specialist', 'Sun Soul']
+CZ_FIX_LINE = {'12685': 'Hydramemory', '12686': 'Sublime Skin', '12687': 'Remedy', '12720': 'Hydramemory', 'B4583': 'Skin Regimen'}
+FACE_LINES = {'Essential', 'Active Pureness', 'Hydramemory', 'Renight', 'Remedy', 'Luminant', 'Sublime Skin', 'Skin Regimen'}
+
+
+def cz_line(r):
+    if r['art'] in CZ_FIX_LINE: return CZ_FIX_LINE[r['art']]
+    n = r['name'].lower()
+    if re.search(r'\bkit\b|routine|maxi size|protect &|italian garden|nabir|набір', n) or any('Набори' in c for c in r['crumbs']): return 'Набори'
+    for l in CZ_LINES:
+        if n.startswith(l.lower()) or l.lower() in n: return l
+    if 'home fragrance' in n or 'candle' in n: return 'Tranquillity'
+    if 'шарф' in n: return 'Аксесуари'
+    return 'Інше'
+
+
+def cz_area(r, line):
+    n = r['name'].lower()
+    if line == 'Набори': return 'sets'
+    if line == 'Аксесуари': return 'acc'
+    if line == 'Sun Soul': return 'sun'
+    if re.search(r'candle|fragrance|diffuser|eau de toilette|blend|ceramic', n) or (line == 'Tranquillity' and 'spray' in n): return 'home'
+    if line in FACE_LINES: return 'body' if 'body lotion' in n or 'gua sha' in n else 'face'
+    return 'body'
+
+
+def cz_size(r):
+    if r['art'] in CZ_VOL: return CZ_VOL[r['art']]
+    if r.get('vol'): return r['vol']
+    return ''
+
+
+for r in load('cz.json'):
+    if r['art'].startswith('0000') or 'тест' in r['name'].lower() or not r.get('price'): continue
+    line = cz_line(r); area = cz_area(r, line)
+    s = r['sections']
+    about = s.get('Про засіб') or s.get('Про набір') or ([r['lead']] if r['lead'] else [])
+    sections = [sec('Активні інгредієнти', s.get('Активні інгредієнти', [])), sec('Як застосовувати', s.get('Як застосовувати', [])),
+                sec('Склад набору', s.get('Склад набору', []) or s.get('Що всередині', []))]
+    name = r['name'].replace('™', '')
+    add('comfort-zone', slugify(name) + '-' + r['art'].lower(), name, r['sub'] or r['tail'], line, area, cz_size(r), r['price'], about,
+        sections, r['images'][:2], src=r['url'], sku=r['art'])
+
+# items from the list that the UA site does not carry (photos: Comfort Zone Italy)
+it = {p['handle']: p for f in ('cz.json', 'cz2.json') for p in json.load(open(os.path.join(R, '..', f)))['products']}
+by_art = {p['sku']: p for p in P if p['brand'] == 'comfort-zone'}
+if '11982' in by_art:
+    g = by_art['11982']
+    add('comfort-zone', 'body-strategist-cream-gel-megasize-12393', 'Body Strategist Cream Gel Megasize', 'Антицелюлітний крем-гель, великий обʼєм',
+        'Body Strategist', 'body', '380 мл', round(93.6 * 49), g['desc'], g['sections'], g['images'][:1], sku='12393')
+if 'body-strategist-thermal-mud' in it:
+    add('comfort-zone', 'body-strategist-thermal-mud-12390', 'Body Strategist Thermal Mud', 'Термальна грязьова маска для тіла', 'Body Strategist',
+        'body', '200 мл', round(77.6 * 49),
+        ['Зігрівальна грязьова маска для тіла з термальною гряззю. Допомагає працювати з проявами целюліту та набряклістю, робить шкіру гладкішою. '
+         'Ідеальне доповнення до курсу масажу та обгортань у студії.'],
+        [sec('Як застосовувати', ['Нанесіть товстим шаром на чисту шкіру проблемних зон, залиште на 15–20 хвилин і ретельно змийте теплою водою.'])],
+        [it['body-strategist-thermal-mud']['images'][0]['src']], sku='12390')
+if '12518' in by_art and 'tranquillity-blend' in it:
+    g = by_art['12518']
+    add('comfort-zone', 'tranquillity-blend-30-12517', 'Tranquillity Blend', 'Ароматична суміш, мініформат', 'Tranquillity', 'home', '30 мл',
+        round(72.7 * 49), g['desc'], g['sections'], [it['tranquillity-blend']['images'][0]['src']], sku='12517')
+
+# ───────────────────────── Bali Body ─────────────────────────
+BB_LINE = {}
+for sku in 'LTD15 PINE15 WTRMLNSPF6 WTRMLNSPF15 WTR50 SHIM15 GLOW50 SSNAT30'.split(): BB_LINE[sku] = ('Сонцезахисні засоби', 'sun')
+for sku in 'FTMDK70 FTSRM GWFT MILKDRP'.split(): BB_LINE[sku] = ('Автозасмага для обличчя', 'face')
+for sku in 'MSSE LMSSE UDMS VMSSEL CEXP EXP EXPUD VEXP STBM STBS MILK CGEL GRAD TNBUT INSMD INSTC INSTM'.split(): BB_LINE[sku] = ('Автозасмага для тіла', 'body')
+for sku in 'WHIP HBS XRMVR SCRB'.split(): BB_LINE[sku] = ('Догляд за тілом', 'body')
+BB_LINE['BSRM'] = ('Догляд за тілом', 'face')
+for sku in 'MITT PNKEXFL BRUSH SLPMSK SILBRSH'.split(): BB_LINE[sku] = ('Аксесуари', 'acc')
+bb_off = {p['handle']: p for p in json.load(open(os.path.join(R, '..', 'bali.json')))['products']}
+
+_bn = lambda x: set(re.sub(r'[^a-z0-9 ]', '', x.lower().replace('watermeleon', 'watermelon')).split())
+BB_OFF_FIX = {'EXPUD': 'express-ultra-dark-new-formula', 'WTR50': 'watermelon-sunscreen-oil'}
+BB_OFF_SKIP = {'MILK', 'INSTC', 'BSRM', 'LTD15', 'SILBRSH', 'FTMDK70', 'SCRB', 'WTRMLNSPF15'}
+
+
+def bb_official(sku, name):
+    """Official Bali Body packshot (balibodyco.com) — the distributor often leads with texture/model shots."""
+    if sku in BB_OFF_SKIP: return []
+    if sku in BB_OFF_FIX: return [bb_off[BB_OFF_FIX[sku]]['images'][0]['src']] if BB_OFF_FIX[sku] in bb_off else []
+    best, bs = None, 0
+    for o in bb_off.values():
+        if re.search(r'set|duo|kit|bundle', o['handle']): continue
+        a, b = _bn(name), _bn(o['title']); sc = len(a & b) / max(1, len(a | b))
+        if sc > bs: best, bs = o, sc
+    return [best['images'][0]['src']] if best and bs >= 0.67 and best['images'] else []
+
+
+for r in load('bali.json'):
+    sku = r['sku']; line, area = BB_LINE.get(sku, ('Догляд за тілом', 'body'))
+    full = r['name'].replace('Bali Body ', '', 1)
+    name, _, sub = full.partition(' - ')
+    s = r['sections']
+    desc = s.get('Опис') or next(iter(s.values()), [])
+    sections = [sec('Склад', s.get('Склад', [])), sec('Як застосовувати', s.get('Застосування', []) or s.get('Спосіб застосування', []))]
+    size = (r.get('specs') or {}).get("Об'єм", '').replace('мл', ' мл').replace('г', ' г').replace('  ', ' ').strip()
+    variants = []
+    extra = {'EXP': ('EXP120', '120 мл', 1350), 'EXPUD': ('EXPUD120', '120 мл', 1400)}
+    if sku in extra:
+        k, sz, pr = extra[sku]
+        variants = [{'key': sku.lower(), 'label': size, 'size': size, 'price': r['price'], 'sku': sku},
+                    {'key': k.lower(), 'label': sz, 'size': sz, 'price': pr, 'sku': k}]
+    add('bali-body', slugify(name) + '-' + sku.lower(), name.strip(), sub.strip(), line, area, size, r['price'], desc, sections,
+        bb_official(sku, name) + r['images'][:5], variants, r['url'], sku)
+
+for handle, name, sub, line, area, size, price, vars_, desc in [
+    ('tinted-super-serum', 'Tinted Super Serum SPF30', 'Тональна сироватка для обличчя SPF30', 'Сонцезахисні засоби', 'sun', '30 мл', 2250,
+     [('ssnat30', 'Natural', 2250, 'SSNAT30'), ('sstan30', 'Tan', 2250, 'SSTAN30')],
+     'Легка тональна сироватка з SPF 30: вирівнює тон, зволожує і дарує шкірі природне сяйво. Доступна у двох відтінках — Natural і Tan.'),
+    ('instant-tan', 'Instant Tan', 'Спрей для миттєвої засмаги', 'Автозасмага для тіла', 'body', '97 мл', 1700,
+     [('insmd', 'Light – Medium', 1700, 'INSMD'), ('insdp', 'Medium – Dark', 1700, 'INSDP')],
+     'Спрей для миттєвої засмаги: рівний бронзовий відтінок одразу після нанесення, змивається водою. Два відтінки — світлий-середній і середній-темний.')]:
+    if handle in bb_off:
+        img = bb_off[handle]['images'][0]['src']
+        add('bali-body', handle, name, sub, line, area, size, price, [desc], [], [img],
+            [{'key': k, 'label': l, 'size': size, 'price': p, 'sku': s} for k, l, p, s in vars_], sku=vars_[0][3])
+
+# ───────────────────────── La Sultane de Saba ─────────────────────────
+W2R = {1785: 2746, 1944: 2989, 2430: 3738, 1454: 2236, 889: 1367, 808: 1242, 1700: 2615, 1386: 2132, 609: 936, 1619: 2490, 1457: 2241,
+       1319: 2028, 1538: 2365, 1376: 2116, 981: 1508, 1295: 1991, 3718: 5720, 1534: 2359, 1615: 2484, 1412: 2172, 3242: 4986, 2829: 4352,
+       2568: 3950, 2426: 3732, 2110: 3245, 2194: 3375}   # wholesale → retail, from the studio's price list
+SCENTS = [('тадж палас', 'Тадж Палас'), ('аюрвед', 'Аюрведа'), ('аювердич', 'Аюрведа'), ('ams', 'Амбра · Мускус · Сандал'), ('балі', 'Балі'),
+          ('малайз', 'Малайзія'), ('таїті', 'Таїті'), ('зелений чай', 'Зелений чай · Імбир'), ('квіти апельсину', 'Квіти апельсину'),
+          ('удаіпур', 'Удаіпур'), ('лукум', 'Лукум'), ('хаммам', 'Ритуал хаммам'), ('расул', 'Ритуал хаммам'), ('чорне мило', 'Ритуал хаммам'),
+          ('кесса', 'Ритуал хаммам'), ('нареченої', 'Еліксир нареченої'), ('золот', 'Золото'), ('арган', 'Арган'), ('моркв', 'Морква'), ('літо', 'Лімітована колекція'),
+          ('алоє', 'Алоє вера'), ('мінеральн', 'Мінеральна лінія'), ('чоловік', 'Для чоловіків'), ('троянд', 'Троянда'), ('edp', 'Парфуми')]
+
+
+def lsds_scent(t):
+    t = t.lower()
+    for k, v in SCENTS:
+        if k in t: return v
+    return 'Інше'
+
+
+def lsds_area(t):
+    t = t.lower()
+    if t.startswith('набір'): return 'sets'
+    if 'обличчя' in t or 'нічний' in t or 'очищуюче молочко' in t or t.startswith('маска'): return 'face'
+    if 'парфумована' in t or 'свічка' in t or 'вода для тіла' in t: return 'home'
+    if 'кесса' in t: return 'acc'
+    return 'body'
+
+
+for p in load('lsds_feed.json'):
+    if 'LA SULTANE DE SABA' not in [x.upper() for x in p['tags']]: continue
+    v = p['variants'][0]
+    code, _, size = (v['sku'] or '').partition('|')
+    w = round(float(v['price']))
+    price = W2R.get(w) or int(w / 0.65)
+    title = p['title'].strip()
+    lines = clean_lines(p['body_html'])
+    desc, how, comp = [], [], []
+    cur = desc
+    for l in lines:
+        low = l.lower()
+        if low.startswith(('спосіб застосування', 'застосування', 'як застосовувати', 'використання')): cur = how; l = l.split(':', 1)[1].strip() if ':' in l else ''
+        elif low.startswith(('склад', 'інгредієнти', 'ingredients')): cur = comp; l = l.split(':', 1)[1].strip() if ':' in l else ''
+        if l: cur.append(l)
+    imgs = [i['src'] for i in p['images']][:2]
+    size = size.replace('гр', 'г').strip()
+    add('la-sultane-de-saba', slugify(title) + '-' + code[-5:], title, '', lsds_scent(title), lsds_area(title), size, price, desc,
+        [sec('Як застосовувати', how), sec('Склад', comp)], imgs, src='https://sinklitbeauty-partners.com.ua/products/' + p['handle'], sku=code)
+
+# ───────────────────────── Colorescience ─────────────────────────
+LUL = load('colorescience.json'); UA = {p['id']: p for p in load('colorescience_ua.json')}
+norm = lambda s: re.sub(r'[^a-z0-9]+', ' ', (s or '').lower().replace('™', '').replace('®', '')).strip()
+USD = 46
+# key, title, sub, line, area, [(variant label, size, usd)], lullaby title match, UA id
+CS = [
+    ('sport-stick', 'Sunforgettable Total Protection Sport Stick SPF 50', 'Сонцезахисний стік SPF 50', 'UV-захист', 'sun', [('', '18 мл', 54)], 'sport stick', 5211),
+    ('no-show-mineral-sunscreen', 'Total Protection No-Show Mineral Sunscreen SPF 50', 'Прозорий мінеральний сонцезахисний флюїд', 'UV-захист', 'sun',
+     [('50 мл', '50 мл', 66), ('78 мл', '78 мл', 96)], 'no show mineral sunscreen', 6504),
+    ('face-shield-classic', 'Sunforgettable Total Protection Face Shield Classic SPF 50', 'Сонцезахисний крем для обличчя SPF 50', 'UV-захист', 'sun', [('', '55 мл', 72)], 'face shield classic', 5167),
+    ('face-shield-matte', 'Sunforgettable Total Protection Face Shield Matte SPF 50', 'Сонцезахисний крем з матуючим ефектом', 'UV-захист', 'sun', [('', '55 мл', 72)], 'face shield matte', 5088),
+    ('face-shield-glow', 'Sunforgettable Total Protection Face Shield Glow SPF 50', 'Сонцезахисний крем «Золоте сяйво»', 'UV-захист', 'sun', [('', '55 мл', 72)], 'face shield glow', 5151),
+    ('face-shield-flex', 'Sunforgettable Total Protection Face Shield Flex SPF 50', 'Сонцезахисний крем з адаптивними пігментами', 'UV-захист', 'sun',
+     [('Fair', '55 мл', 83), ('Light', '55 мл', 83), ('Medium', '55 мл', 83), ('Tan', '55 мл', 83)], 'face shield flex', 5157),
+    ('brush-on-shield', 'Sunforgettable Total Protection Brush-On Shield SPF 50', 'Сонцезахисна пудра з пензлем', 'UV-захист', 'sun',
+     [('Fair', '6 г', 92), ('Medium', '6 г', 92), ('Tan', '6 г', 92)], 'brush on shield', 5036),
+    ('brush-on-shield-glow', 'Sunforgettable Total Protection Brush-On Shield Glow SPF 50', 'Сонцезахисна пудра з пензлем «Золоте сяйво»', 'UV-захист', 'sun', [('', '4,3 г', 92)], 'brush on shield|glow', 5755),
+    ('sheer-matte', 'Sunforgettable Total Protection Sheer Matte SPF 30', 'Матуюча пудра з пензлем SPF 30', 'UV-захист', 'sun', [('', '4,3 г', 75)], 'sheer matte', 5134),
+    ('body-shield', 'Sunforgettable Total Protection Body Shield Classic SPF 50', 'Сонцезахисний крем для тіла SPF 50', 'UV-захист', 'sun', [('', '120 мл', 72)], 'body shield  spf 50|classic', 5146),
+    ('no-show-body-shield', 'Total Protection No-Show Body Shield SPF 50', 'Прозорий мінеральний крем для тіла SPF 50', 'UV-захист', 'sun', [('', '120 мл', 72)], 'no show body shield', 8608),
+    ('brush-cleaning-wipes', 'Brush Cleaning Wipes', 'Серветки для очищення пензлів', 'UV-захист', 'acc', [('', '20 шт', 12)], 'brush cleaning wipes', 5198),
+    ('natural-finish-foundation', 'Natural Finish Mineral Foundation SPF 20', 'Пресована мінеральна пудра SPF 20', 'Мінеральна косметика', 'makeup',
+     [('Light Ivory', '12 г', 77), ('Light Beige', '12 г', 77), ('Medium Bisque', '12 г', 77), ('Medium Sand', '12 г', 77), ('Medium Sunlight', '12 г', 77)], 'natural finish', 5231),
+    ('tint-du-soleil', 'Tint Du Soleil Whipped Foundation SPF 30', 'Рідка основа для обличчя SPF 30', 'Мінеральна косметика', 'makeup',
+     [('Light', '30 мл', 77), ('Medium', '30 мл', 77)], 'tint du soleil', 5217),
+    ('calming-primer', 'Calming Primer SPF 20', 'Заспокійливий крем-праймер SPF 20', 'Мінеральна косметика', 'makeup', [('', '30 мл', 74)], 'calming primer', 4960),
+    ('mattifying-primer', 'Mattifying Primer SPF 20', 'Матуючий крем-праймер SPF 20', 'Мінеральна косметика', 'makeup', [('', '30 мл', 74)], 'mattifying primer', 5084),
+    ('brightening-primer', 'Brightening Primer SPF 20', 'Крем-праймер для освітлення шкіри SPF 20', 'Мінеральна косметика', 'makeup', [('', '30 мл', 74)], 'brightening primer', 4958),
+    ('bronzing-primer', 'Bronzing Primer SPF 20', 'Бронзуючий крем-праймер SPF 20', 'Мінеральна косметика', 'makeup', [('', '30 мл', 74)], 'bronzing primer', 5000),
+    ('total-lash', 'Total Lash Mascara', 'Сироватка · активатор · туш', 'Макіяж', 'makeup', [('Black', '8 мл', 79), ('Brown', '8 мл', 79)], 'total lash', 7590),
+    ('lip-shine', 'Lip Shine SPF 35', 'Блиск для губ SPF 35', 'Макіяж', 'makeup',
+     [('Champagne', '4 мл', 54), ('Coral', '4 мл', 54), ('Pink', '4 мл', 54), ('Rose', '4 мл', 54)], 'lip shine  spf 35|lip shine spf 35', 5098),
+    ('peptide-lip-shine', 'Peptide Lip Shine SPF 30', 'Блиск для губ з пептидами SPF 30', 'Макіяж', 'makeup',
+     [('Savanna', '4 мл', 54), ('Coral', '4 мл', 54), ('Pink', '4 мл', 54), ('Scarlet', '4 мл', 54)], 'peptide lip shine', 8427),
+    ('hydrating-mist', 'Hydrating Mist', 'Спрей для зволоження', 'Макіяж', 'face', [('', '80 мл', 60)], 'hydrating mist', 5044),
+    ('champagne-kiss', 'Champagne Kiss Illuminator', 'Пресований мінеральний хайлайтер', 'Макіяж', 'makeup', [('', '10,2 г', 68)], 'champagne kiss', 4956),
+    ('color-balm', 'Sunforgettable Total Protection Color Balm SPF 50', 'Бальзам для губ · рум’яна SPF 50', 'Макіяж', 'makeup',
+     [(s, '9 г', 59) for s in ('Berry', 'Blush', 'Bronze', 'Pink Sky', 'Violet Haze', 'Golden Hour', 'Glow', 'Savanna')], 'color balm', 5129),
+    ('even-up-pigment-perfector', 'Even Up Clinical Pigment Perfector SPF 50', 'Крем-коректор пігментних плям SPF 50', 'Космецевтика', 'face', [('', '30 мл', 189)], 'even up clinical', 5031),
+    ('even-up-serum', 'Even Up Multi-Correction Serum', 'Мультифункціональна сироватка для освітлення шкіри', 'Космецевтика', 'face', [('', '30 мл', 121)], 'even up multi', 5046),
+    ('all-calm-redness-corrector', 'All Calm Clinical Redness Corrector SPF 50', 'Крем для усунення почервоніння SPF 50', 'Космецевтика', 'face', [('', '30 мл', 189)], 'all calm clinical', 4941),
+    ('all-calm-serum', 'All Calm Multi Correction Serum', 'Мультифункціональна сироватка проти почервоніння', 'Космецевтика', 'face', [('', '30 мл', 121)], 'all calm multi', 5597),
+    ('barrier-pro-cleanser', 'Barrier Pro 1-Step Cleanser', 'Гель для глибокого очищення з пробіотиками', 'Космецевтика', 'face',
+     [('30 мл', '30 мл', 39), ('150 мл', '150 мл', 71)], 'barrier pro 1 step', 7305),
+    ('barrier-pro-moisturizer', 'Barrier Pro Essential Moisturizer', 'Відновлюючий крем з пробіотиками', 'Космецевтика', 'face',
+     [('8 мл', '8 мл', 26), ('50 мл', '50 мл', 105)], 'barrier pro essential', 7324),
+    ('pep-up', 'Pep Up Collagen Boost Face and Neck', 'Крем для обличчя та шиї, що стимулює колаген', 'Космецевтика', 'face', [('', '30 мл', 221)], 'pep up', 5108),
+    ('total-eye-3-in-1', 'Total Eye 3-in-1 Renewal Therapy SPF 35', 'Крем для шкіри навколо очей SPF 35', 'Космецевтика', 'face',
+     [('Fair', '7 мл', 102), ('Medium', '7 мл', 102)], 'total eye 3', 5205),
+    ('total-eye-firm-repair', 'Total Eye Firm & Repair Cream', 'Крем для зволоження зони навколо очей', 'Космецевтика', 'face', [('', '18 мл', 121)], 'total eye firm', 5645),
+]
+
+
+def lul_find(pat, shade, size):
+    for alt in pat.split('|'):
+        pass
+    pats = pat.split('|'); base = pats[0]; want = pats[1] if len(pats) > 1 else None
+    cands = [r for r in LUL if base.strip() in norm(r['title_en'])]
+    if want: cands = [r for r in cands if want in norm(r['title_en'] + ' ' + r['shade'])]
+    elif 'brush on shield' in base: cands = [r for r in cands if r['shade'].lower() != 'glow']
+    by_size = bool(shade) and shade == size
+    if by_size: shade = ''
+    if shade:
+        sh = [r for r in cands if r['shade'].lower() == shade.lower() or norm(shade) in norm(r['title_en'])]
+        if sh: return sh[0]
+        if not size or size.replace(' ', '') not in shade.replace(' ', ''): return None
+    if size:
+        sz = [r for r in cands if r['vol'].replace(' ', '') == size.replace(' ', '')]
+        if sz: return sz[0]
+        if shade or by_size: return None
+    return cands[0] if cands else None
+
+
+for key, title, sub, line, area, vars_, pat, ua_id in CS:
+    ua = UA.get(ua_id)
+    variants, desc, sections, fam_img = [], [], [], None
+    for label, size, usd in vars_:
+        m = lul_find(pat, label, size)
+        price = m['price'] if m else usd * USD
+        img = m['images'][0] if m and m['images'] else None
+        variants.append({'key': slugify(label) or 'std', 'label': label, 'size': size, 'price': price, 'img': img, 'match': bool(m)})
+        if m and not desc:
+            for b in m['info']:
+                if b['title'].lower().startswith(('інформац', 'опис')) and not desc: desc = b['text']
+                elif b['text']: sections.append(sec(b['title'], b['text']))
+            for t in m['tags']:
+                sections.append(sec(t['title'], [f"{i['t']} — {i['d']}" if i['d'] else i['t'] for i in t['items']]))
+            fam_img = m['images'][:4]
+    if not desc and ua:
+        desc = [l for l in clean_lines(ua['description']) if len(l) > 2 and not l.upper().startswith('ДОСТУПН')][:14]
+    ua_imgs = [i['src'] for i in ua['images']] if ua else []
+    images = (fam_img or []) + [i for i in ua_imgs[:4] if i not in (fam_img or [])]
+    for v in variants:
+        if not v['img']: v['img'] = images[0] if images else None
+    price = min(v['price'] for v in variants)
+    one = len(variants) == 1
+    add('colorescience', key, title, sub, line, area, vars_[0][1] if one or len({v[1] for v in vars_}) == 1 else '', price, desc, sections, images,
+        [] if one else [{'key': v['key'], 'label': v['label'], 'size': v['size'], 'price': v['price'], 'img': v['img']} for v in variants],
+        src='https://lullaby.ua/brands/colorescience')
+
+# ───────────────────────── output ─────────────────────────
+seen = set()
+for p in P:
+    while p['slug'] in seen: p['slug'] += '-2'
+    seen.add(p['slug'])
+json.dump(P, open(os.path.join(R, 'catalog_raw.json'), 'w'), ensure_ascii=False, indent=1)
+from collections import Counter
+print('products', len(P), Counter(p['brand'] for p in P))
+print('variants', sum(len(p['variants']) for p in P))
+for b in ('comfort-zone', 'bali-body', 'la-sultane-de-saba', 'colorescience'):
+    print(b, Counter((p['line'], p['area']) for p in P if p['brand'] == b).most_common(40))

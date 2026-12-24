@@ -1,0 +1,89 @@
+/**
+ * Shop: brands the studio works with (client's price lists, 2026-12-24). Products: src/data/catalog.json, built by
+ * scripts/shop/{cz,bali,colorescience}.py + build.py + images.py from the brands' Ukrainian sites (texts, photos, regular
+ * prices) and the studio's own price lists (full assortment, retail prices).
+ */
+export type BrandId = "comfort-zone" | "la-sultane-de-saba" | "colorescience" | "bali-body";
+export type Area = "face" | "body" | "sun" | "makeup" | "home" | "sets" | "acc";
+
+export interface Brand {
+  id: BrandId;
+  name: string;
+  origin: string;
+  tagline: string;
+  intro: string[];
+  /** filter order of product lines inside the brand */
+  lines: string[];
+  linesLabel: string;
+  cover: string;
+}
+
+export const BRANDS: Brand[] = [
+  {
+    id: "comfort-zone",
+    name: "Comfort Zone",
+    origin: "Італія · Парма",
+    tagline: "Conscious skin science",
+    intro: [
+      "Італійський бренд професійної косметики з Парми, частина Davines Group і сертифікована B Corporation. Comfort Zone поєднує клінічно доведену ефективність, високий відсоток інгредієнтів природного походження та відповідальне ставлення до планети.",
+      "Саме на засобах Comfort Zone наші майстри проводять догляди за обличчям і тілом, а майстриня Анна навчалася в Comfort Zone Village у Пармі. Підкажемо, як продовжити ефект процедур удома.",
+    ],
+    lines: ["Sublime Skin", "Hydramemory", "Skin Regimen", "Luminant", "Remedy", "Renight", "Active Pureness", "Essential", "Body Strategist", "Tranquillity", "Specialist", "Sun Soul", "Набори", "Аксесуари"],
+    linesLabel: "Лінії",
+    cover: "/products/comfort-zone/hydramemory-rich-sorbet-cream-12107.jpg",
+  },
+  {
+    id: "la-sultane-de-saba",
+    name: "La Sultane de Saba",
+    origin: "Франція · Париж",
+    tagline: "Ритуали краси Сходу",
+    intro: [
+      "Французький бренд, натхненний давніми ритуалами краси Сходу — від марокканського хамаму до аюрведи. Кожна колекція — це окрема подорож: Тадж Палас, Малайзія, Балі, Удаіпур, троянда, лукум.",
+      "У студії ми проводимо 90-хвилинний SPA-ритуал La Sultane de Saba — а вдома продовжити його допоможуть молочко, олії краси, масло каріте та скраби улюбленого аромату.",
+    ],
+    lines: ["Троянда", "Тадж Палас", "Аюрведа", "Амбра · Мускус · Сандал", "Малайзія", "Балі", "Таїті", "Удаіпур", "Зелений чай · Імбир", "Квіти апельсину", "Лукум", "Ритуал хаммам", "Еліксир нареченої", "Золото", "Арган", "Морква", "Алоє вера", "Мінеральна лінія", "Для чоловіків", "Парфуми", "Лімітована колекція"],
+    linesLabel: "Аромати",
+    cover: "/products/la-sultane-de-saba/maslo-krasy-troianda-30040.jpg",
+  },
+  {
+    id: "colorescience",
+    name: "Colorescience",
+    origin: "США",
+    tagline: "Мінеральний захист і макіяж",
+    intro: [
+      "Американський бренд мінеральної косметики та сонцезахисту, який рекомендують дерматологи й косметологи. Лише мінеральні фільтри, технологія EnviroScreen® — захист від ультрафіолету, блакитного світла, забруднень та інфрачервоного випромінювання.",
+      "Сонцезахисні пудри з пензлем, флюїди й креми SPF 50, мінеральний макіяж і космецевтика для чутливої шкіри та пігментації.",
+    ],
+    lines: ["UV-захист", "Мінеральна косметика", "Макіяж", "Космецевтика"],
+    linesLabel: "Категорії",
+    cover: "/products/colorescience/brush-on-shield.jpg",
+  },
+  {
+    id: "bali-body",
+    name: "Bali Body",
+    origin: "Австралія",
+    tagline: "Засмага й сяйво шкіри",
+    intro: [
+      "Австралійський бренд засобів для засмаги, автозасмаги та догляду за тілом. Натуральні олії, рівний природний відтінок і легкий доглядовий ефект — для сяйва шкіри цілий рік.",
+      "Олії для засмаги з SPF, експрес-автозасмага за годину, засоби для обличчя та аксесуари для ідеального нанесення.",
+    ],
+    lines: ["Автозасмага для тіла", "Автозасмага для обличчя", "Сонцезахисні засоби", "Догляд за тілом", "Аксесуари"],
+    linesLabel: "Категорії",
+    cover: "/products/bali-body/light-medium-self-tanning-mousse-lmsse.jpg",
+  },
+];
+
+export const AREAS: { id: Area; label: string }[] = [
+  { id: "face", label: "Обличчя" },
+  { id: "body", label: "Тіло" },
+  { id: "sun", label: "Сонце" },
+  { id: "makeup", label: "Макіяж" },
+  { id: "home", label: "Аромати й дім" },
+  { id: "sets", label: "Набори" },
+  { id: "acc", label: "Аксесуари" },
+];
+
+export const brandById = (id: string) => BRANDS.find((b) => b.id === id);
+
+/** Gift certificates — amounts from the studio's post (from 1 000 to 15 000 ₴). */
+export const CERT_AMOUNTS = [1000, 2000, 3000, 5000, 10000, 15000];
