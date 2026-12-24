@@ -18,13 +18,19 @@ export const PRODUCTS = data as Product[];
 export const productOf = (brand: string, slug: string) => PRODUCTS.find((p) => p.brand === brand && p.slug === slug);
 export const ofBrand = (brand: string) => PRODUCTS.filter((p) => p.brand === brand);
 
-const isShade = (p: Product) => p.variants.some((v) => v.label && !/^\d/.test(v.label));
+function optionsLabel(p: Product) {
+  const has = (re: RegExp) => p.variants.some((v) => re.test(v.label));
+  if (has(/банан|шоколад|полуниц/i)) return "смаки";
+  if (has(/запаск/i)) return "формати";
+  if (p.variants.some((v) => v.label && !/^\d/.test(v.label))) return "відтінки";
+  return has(/пар|шт/) ? "варіанти" : "обʼєми";
+}
 export function card(p: Product): Card {
   const prices = p.variants.map((v) => v.price);
   return {
     brand: p.brand, slug: p.slug, name: p.name, sub: p.sub, line: p.line, area: p.area, size: p.size, price: p.price, img: p.img,
     from: prices.length > 1 && Math.min(...prices) !== Math.max(...prices), options: p.variants.length,
-    optionsLabel: p.variants.length ? (isShade(p) ? "відтінки" : "обʼєми") : "",
+    optionsLabel: p.variants.length ? optionsLabel(p) : "",
   };
 }
 

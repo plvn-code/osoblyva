@@ -595,6 +595,8 @@ ul { margin: 0; padding: 0; list-style: none; }
 /* ——— shop: brands ——— */
 .brands-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 18px; padding-bottom: clamp(24px, 4vw, 56px); }
 .brands-grid > .btile { grid-column: span 2; }
+/* incomplete last row of two → two wide tiles */
+.brands-grid > .btile:nth-child(3n+1):nth-last-child(2), .brands-grid > .btile:nth-child(3n+2):last-child { grid-column: span 3; }
 @media (max-width: 1200px) { .brands-grid > .btile { grid-template-columns: 1fr; } .brands-grid > .btile .btile__img { min-height: 220px; } }
 .btile { position: relative; display: grid; grid-template-columns: 1fr 1fr; background: var(--card); min-height: clamp(260px, 30vw, 420px); overflow: hidden; }
 .btile__img { position: relative; }

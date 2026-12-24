@@ -16,7 +16,9 @@ export function ProductView({ slug, name, gallery, price, size, variants, initia
   const [shot, setShot] = useState(0);
   const images = v && v.img && v.img !== gallery[0] ? [v.img, ...gallery] : gallery;
   const sizeLabel = v?.size || size;
-  const shade = variants.some((x) => x.label && !/^\d/.test(x.label));
+  const flavour = variants.some((x) => /банан|шоколад|полуниц/i.test(x.label));
+  const format = variants.some((x) => /запаск/i.test(x.label));
+  const shade = !flavour && !format && variants.some((x) => x.label && !/^\d/.test(x.label));
   return (
     <div className="pp">
       <div className="pp__gal">
@@ -36,7 +38,7 @@ export function ProductView({ slug, name, gallery, price, size, variants, initia
         <p className="pp__price">{money(v ? v.price : price)}{sizeLabel && <span> · {sizeLabel}</span>}</p>
         {variants.length > 0 && (
           <div className="pp__vars">
-            <span className="pp__vt">{shade ? "Відтінок" : variants.some((x) => /пар|шт/.test(x.label)) ? "Кількість" : "Обʼєм"}{v?.label && shade ? `: ${v.label}` : ""}</span>
+            <span className="pp__vt">{flavour ? "Смак" : format ? "Формат" : shade ? "Відтінок" : variants.some((x) => /пар|шт/.test(x.label)) ? "Кількість" : "Обʼєм"}{v?.label && (shade || flavour) ? `: ${v.label}` : ""}</span>
             <div className="seg">
               {variants.map((x) => (
                 <button key={x.key} className={`chip${x.key === vk ? " chip--on" : ""}`} onClick={() => { setVk(x.key); setShot(0); }}>{x.label || x.size}</button>

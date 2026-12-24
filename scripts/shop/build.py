@@ -602,6 +602,55 @@ for g in groups:
     add('thalgo', slugify(name) + '-' + main['sku'].lower(), name, ua, g['line'], area, '' if variants else size_of(main), min(price_of(x) for x in rows),
         desc, sections, imgs[:4], variants, src=site['permalink'], sku=main['sku'])
 
+# ───────────────────────── Collagen Rejuvenated ─────────────────────────
+# Scope = the studio's «Бланк Collagen Rejuvenated партнери» (research/shop/lists/rejuvenated.xlsx), retail price «Ціна для продажу»
+# (= the brand site's regular price). Texts/photos: collagen-rejuvenated.com.ua (scripts/shop/rejuvenated.py); the site's
+# combo bundles that are not in the list are not added. Smoothie flavours → variants of one card.
+RJ_SITE = {}
+for p in load('rejuvenated_site.json'):
+    k = '-'.join(p['sku'].strip().split('-')[:2]).upper()
+    if not k.startswith('REJ-'): continue
+    score = (p['old'] is None, len(p['tabs']))
+    if k not in RJ_SITE or score > RJ_SITE[k][0]: RJ_SITE[k] = (score, p)
+RJ_SITE = {k: v[1] for k, v in RJ_SITE.items()}
+RJ = {  # sku: (name, sub, line, area, size)
+    'REJ-4010': ('Collagen Powder', 'Морський колаген 10 000 мг з ягодами асаї, порошок', 'Колаген', 'inner', '330 г · 30 порцій'),
+    'REJ-4029': ('Collagen Shots', 'Морський колаген 10 000 мг з ягодами асаї, шоти', 'Колаген', 'inner', '24 саше × 11 г'),
+    'REJ-4012': ('H3O Hydration Pouch', 'Клітинне зволоження, суха суміш', 'Клітинне зволоження', 'inner', '60 г · 30 порцій'),
+    'REJ-4014': ('H3O Hydration', 'Клітинне зволоження, порційні саше', 'Клітинне зволоження', 'inner', '24 саше'),
+    'REJ-4011': ('H3O Night Repair', 'Капсули для нічного відновлення та зволоження шкіри', 'Капсули', 'inner', '30 капсул'),
+    'REJ-4049': ('Immune Complex', 'Імунний комплекс з пре- і пробіотиками', 'Капсули', 'inner', '30 капсул'),
+    'REJ-4047': ('Female Hormone Support', 'Капсули для підтримки жіночого гормонального балансу', 'Капсули', 'inner', '60 капсул'),
+    'REJ-4048': ('Regenerate NAD+', 'Капсули для відновлення та захисту ДНК клітин', 'Капсули', 'inner', '30 капсул'),
+    'REJ-4051': ('Cellular Calm Complex', 'Антистрес-комплекс для спокою та гарного настрою', 'Капсули', 'inner', '60 капсул'),
+    'REJ-4050': ('Skin Perfecting Complex', 'Веганський комплекс для ідеальної шкіри', 'Капсули', 'inner', '60 капсул'),
+    'REJ-4013': ('Re-Set', 'Капсули-перезарядка організму', 'Капсули', 'inner', '60 капсул'),
+    'REJ-4016': ('Radiant Skin Collection', 'Набір: Collagen Powder, H3O Hydration Pouch, H3O Night Repair', 'Набори', 'sets', '3 продукти'),
+    'REJ-4007': ('Protein Smoothie', 'Протеїновий смузі для контролю ваги', 'Протеїн', 'inner', '14 порцій'),
+    'REJ-4033': ('Shaker', 'Шейкер для колагену та порошкових напоїв', 'Аксесуари', 'acc', ''),
+    'REJ-4043': ('Anniversary Storage Tin', 'Ємність для зберігання колагену в порошку', 'Аксесуари', 'acc', ''),
+}
+RJ_FLAVOUR = {'REJ-4007': 'Банан', 'REJ-4005': 'Шоколад', 'REJ-4006': 'Полуниця'}
+RJ_SEC = [('Властивості', 'Переваги'), ('Ключові інгредієнти', 'Склад'), ('Інгредієнти', 'Склад'), ('Поради щодо застосування', 'Як застосовувати')]
+rj_rows = {}
+for r in _xlsx(os.path.join(R, 'lists', 'rejuvenated.xlsx'))['rejuvenated']:
+    r = (r + [None] * 8)[:8]
+    if r[1] and str(r[1]).strip().startswith('REJ-') and r[7]: rj_rows[str(r[1]).strip()] = int(float(r[7]))
+for sku, (name, sub, line, area, size) in RJ.items():
+    site = RJ_SITE[sku]; tabs = {k.strip().capitalize(): v for k, v in site['tabs'].items()}
+    variants = []
+    if sku in RJ_FLAVOUR:
+        variants = [{'key': slugify(fl), 'label': fl, 'size': size, 'price': rj_rows[k], 'sku': k, 'img': RJ_SITE[k]['images'][0]}
+                    for k, fl in RJ_FLAVOUR.items()]
+    desc = tabs.get('Про продукт', [])
+    sections = []
+    for src_t, t in RJ_SEC:
+        if src_t in tabs and not any(x and x['title'] == t for x in sections): sections.append(sec(t, tabs[src_t]))
+    add('rejuvenated', slugify(name), name, sub, line, area, '' if variants else size, rj_rows[sku], desc, sections,
+        site['images'][:4], variants, src=site['url'], sku=sku)
+missing = set(rj_rows) - set(RJ) - set(RJ_FLAVOUR)
+if missing: print('  Rejuvenated rows not mapped:', missing)
+
 # ───────────────────────── output ─────────────────────────
 seen = set()
 for p in P:
@@ -611,5 +660,5 @@ json.dump(P, open(os.path.join(R, 'catalog_raw.json'), 'w'), ensure_ascii=False,
 from collections import Counter
 print('products', len(P), Counter(p['brand'] for p in P))
 print('variants', sum(len(p['variants']) for p in P))
-for b in ('comfort-zone', 'bali-body', 'la-sultane-de-saba', 'colorescience', 'emi-jay', 'patchology', 'thalgo'):
+for b in ('comfort-zone', 'bali-body', 'la-sultane-de-saba', 'colorescience', 'emi-jay', 'patchology', 'thalgo', 'rejuvenated'):
     print(b, Counter((p['line'], p['area']) for p in P if p['brand'] == b).most_common(40))

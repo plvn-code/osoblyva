@@ -17,7 +17,7 @@
   `src/data/staff-services.json` (Altegio staff × services, `scripts/staff.py`). Розділ `/spetsialisty` + `/spetsialisty/<slug>`, запис `/zapys?m=<id>`.
   Next кешує оптимізовані фото за URL — при заміні фото міняй імʼя файлу.
 - Магазин (2026-12-24): **повний асортимент брендів** за прайсами клієнтки — Comfort Zone, La Sultane de Saba, Colorescience,
-  Bali Body, Emi Jay, Patchology, Thalgo (648 товарів + відтінки/обʼєми). Прайси-таблиці — `research/shop/lists/`. Структура: `/magazyn` (бренди) → `/magazyn/<brand>` (опис бренду, фільтри
+  Bali Body, Emi Jay, Patchology, Thalgo, Collagen Rejuvenated (663 товари + відтінки/обʼєми). Прайси-таблиці — `research/shop/lists/`. Структура: `/magazyn` (бренди) → `/magazyn/<brand>` (опис бренду, фільтри
   Обличчя/Тіло/…, лінії/аромати, пошук) → `/magazyn/<brand>/<slug>` (`?v=<variant>`). Бренди й тексти — `src/data/shop.ts`.
   Конвеєр: `scripts/shop/cz.py` (comfortzoneskin.com.ua, артикул = код у бланку, ціна БЕЗ знижки), `bali.py` (thebeautyburo),
   `colorescience.py` (lullaby.ua, old_price) + `research/shop/colorescience_ua.json` (WC API colorescience.com.ua), La Sultane —
@@ -26,6 +26,7 @@
   `images.py` (packshot на однаковий фон `BG` = `--card`, масштаб; для Bali — офіційні фото balibodyco) → `src/data/catalog.json`
   (сервер) + `catalog-index.json` (кошик). Позиції бланку, яких немає на сайтах, — ціна з бланку (CZ: € × 49, Colorescience: $ × 46).
   Thalgo — `scripts/shop/thalgo.py` (WC Store API thalgo.com.ua) + xlsx-прайс через `scripts/shop/xlsx.py` (без openpyxl).
+  Collagen Rejuvenated — `scripts/shop/rejuvenated.py --fetch` (OpenCart-сторінки collagen-rejuvenated.com.ua) + бланк `lists/rejuvenated.xlsx`.
 - Медіа: кадри й 8-сек. лупи з reels студії → `scripts/media.py` (`STILLS`/`CLIPS`, джерела `research/vid/*.mp4`) → `public/media`, `public/video`.
   CDN-посилання Instagram протухають — для нових кадрів перезняти `~/Desktop/_ig/osoblyva.json` (scrape.js) і `research/media.json`.
 - Лого: SVG з Google Drive клієнтки → `src/components/Logo.tsx` (`LogoFull`, `Wordmark`, `LogoMark`), частини фарбуються CSS-змінними

@@ -3,7 +3,7 @@
  * scripts/shop/{cz,bali,colorescience}.py + build.py + images.py from the brands' Ukrainian sites (texts, photos, regular
  * prices) and the studio's own price lists (full assortment, retail prices).
  */
-export type BrandId = "comfort-zone" | "la-sultane-de-saba" | "colorescience" | "bali-body" | "emi-jay" | "patchology" | "thalgo";
+export type BrandId = "comfort-zone" | "la-sultane-de-saba" | "colorescience" | "bali-body" | "emi-jay" | "patchology" | "thalgo" | "rejuvenated";
 export type Area = "face" | "body" | "sun" | "makeup" | "home" | "sets" | "acc" | "inner";
 
 export interface Brand {
@@ -109,6 +109,19 @@ export const BRANDS: Brand[] = [
     lines: ["Очищення", "Відлущення", "Shot Masks", "Pureté Marine", "Cica Marine", "Cold Cream Marine", "Source Marine", "Lumière Marine", "Морські пілінги", "Spiruline Boost", "Hyalu-Procollagène", "Silicium Lift", "Exception Marine", "Prodige des Océans", "Thalgomen", "Сонце Рив'єри", "Очищення тіла", "Живлення тіла", "Легкість ніг", "Французька Рив'єра", "Індійський океан", "Острови Тихого океану", "Схуднення", "Трав'яні настої", "Нутрицевтики"],
     linesLabel: "Програми",
     cover: "/products/thalgo/hydrating-melting-cream-vt22018.jpg",
+  },
+  {
+    id: "rejuvenated",
+    name: "Collagen Rejuvenated",
+    origin: "Велика Британія · Лондон",
+    tagline: "Краса зсередини",
+    intro: [
+      "Британський бренд питного колагену та нутрицевтиків, який у 2009 році заснувала Кетрін Данзі. Rejuvenated — переможець численних міжнародних beauty awards: формули зі 100 % активних інгредієнтів, без барвників, ароматизаторів і консервантів.",
+      "Морський колаген 10 000 мг з ягодами асаї, клітинне зволоження H3O, капсули для сяйва шкіри, гормонального балансу, спокою та відновлення клітин, протеїнові смузі. Догляд, що доповнює процедури зсередини.",
+    ],
+    lines: ["Колаген", "Клітинне зволоження", "Капсули", "Протеїн", "Набори", "Аксесуари"],
+    linesLabel: "Лінії",
+    cover: "/products/rejuvenated/collagen-powder.jpg",
   },
 ];
 
