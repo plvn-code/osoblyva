@@ -3,7 +3,7 @@
  * scripts/shop/{cz,bali,colorescience}.py + build.py + images.py from the brands' Ukrainian sites (texts, photos, regular
  * prices) and the studio's own price lists (full assortment, retail prices).
  */
-export type BrandId = "comfort-zone" | "la-sultane-de-saba" | "colorescience" | "bali-body" | "emi-jay" | "patchology" | "thalgo" | "rejuvenated";
+export type BrandId = "comfort-zone" | "la-sultane-de-saba" | "colorescience" | "bali-body" | "emi-jay" | "patchology" | "thalgo" | "rejuvenated" | "marymax";
 export type Area = "face" | "body" | "sun" | "makeup" | "home" | "sets" | "acc" | "inner";
 
 export interface Brand {
@@ -16,6 +16,8 @@ export interface Brand {
   lines: string[];
   linesLabel: string;
   cover: string;
+  /** cover is a full studio photo (not a packshot on the card backdrop) → fill the tile half */
+  coverFull?: boolean;
 }
 
 export const BRANDS: Brand[] = [
@@ -122,6 +124,20 @@ export const BRANDS: Brand[] = [
     lines: ["Колаген", "Клітинне зволоження", "Капсули", "Протеїн", "Набори", "Аксесуари"],
     linesLabel: "Лінії",
     cover: "/products/rejuvenated/collagen-powder.jpg",
+  },
+  {
+    id: "marymax",
+    name: "MARYMAX Home",
+    origin: "Україна",
+    tagline: "Інтерʼєрна парфумерія",
+    intro: [
+      "Український бренд інтерʼєрної парфумерії: авторські композиції на чистих ефірних оліях, що перетворюють аромат на елемент невидимого дизайну простору. Формула безпечна для людей і тварин.",
+      "Шість ароматів — від цитрусового I. Amour до лісового VI. Solitude — у матових флаконах 100 і 150 мл та в лімітованій Pink Edition. Більше паличок — насиченіше звучання, менше — ніжний фон.",
+    ],
+    lines: ["Аромадифузори"],
+    linesLabel: "Лінії",
+    cover: "/products/marymax/amour-mx25165.jpg",
+    coverFull: true,
   },
 ];
 

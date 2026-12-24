@@ -601,6 +601,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .btile { position: relative; display: grid; grid-template-columns: 1fr 1fr; background: var(--card); min-height: clamp(260px, 30vw, 420px); overflow: hidden; }
 .btile__img { position: relative; }
 .btile__img img { object-fit: contain; transition: transform 1.2s var(--ease); }
+.btile__img--full img { object-fit: cover; }
 .btile:hover .btile__img img { transform: scale(1.05); }
 .btile__txt { display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: clamp(20px, 3vw, 44px); }
 .btile__name { font-family: var(--serif); font-size: clamp(26px, 3vw, 42px); line-height: 1.05; font-weight: 400; }

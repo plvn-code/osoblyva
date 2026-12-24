@@ -651,6 +651,24 @@ for sku, (name, sub, line, area, size) in RJ.items():
 missing = set(rj_rows) - set(RJ) - set(RJ_FLAVOUR)
 if missing: print('  Rejuvenated rows not mapped:', missing)
 
+# ───────────────────────── MARYMAX Home ─────────────────────────
+# Scope = the «Аромадифузори» category of marymax-home.com (scripts/shop/marymax.py): 6 home fragrances, volumes as variants,
+# REGULAR prices (not the sale). Sample Set is excluded at the studio's request. Emoji are stripped from the brand's texts.
+_noemoji = lambda t: re.sub(r'\s+([,.])', r'\1', re.sub(r'\s+', ' ', re.sub(r'[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F]', ' ', t))).strip()
+MM_VOL = {'100мл': (0, '100 мл'), '150мл': (1, '150 мл'), '100ml pink edition': (2, '100 мл Pink Edition')}
+for p in load('marymax_site.json'):
+    m = re.match(r'Аромат для дому\s+([IVXІ]+)\.\s*(.+?)\s*–\s*(.+)$', p['name'])
+    num, fr, ua = m.group(1).replace('І', 'I'), m.group(2).strip().capitalize(), m.group(3).strip()
+    fr = {'Memoire': 'Mémoire', 'Desir': 'Désir'}.get(fr, fr)
+    vs = sorted(p['variants'], key=lambda v: MM_VOL[v['label']][0])
+    variants = [{'key': slugify(MM_VOL[v['label']][1]), 'label': MM_VOL[v['label']][1], 'size': MM_VOL[v['label']][1].split(' P')[0],
+                 'price': v['price'], 'sku': v['sku'], 'img': v['images'][0]} for v in vs]
+    desc = [_noemoji(x) for x in p['short'] + p['desc']]
+    sections = [sec('Ноти аромату', p['faq'].get('Ноти аромату', [])), sec('Як застосовувати', p['faq'].get('Як користуватись', []))]
+    add('marymax', slugify(f'{fr}-{p["sku"]}'), f'{num}. {fr}', f'Аромат для дому «{ua}» · дифузор з паличками', 'Аромадифузори', 'home',
+        '', min(v['price'] for v in vs), desc, sections, [vs[0]['images'][0]],  # other volumes' photos come with the variant chips
+        variants, src=p['url'], sku=p['sku'])
+
 # ───────────────────────── output ─────────────────────────
 seen = set()
 for p in P:
@@ -660,5 +678,5 @@ json.dump(P, open(os.path.join(R, 'catalog_raw.json'), 'w'), ensure_ascii=False,
 from collections import Counter
 print('products', len(P), Counter(p['brand'] for p in P))
 print('variants', sum(len(p['variants']) for p in P))
-for b in ('comfort-zone', 'bali-body', 'la-sultane-de-saba', 'colorescience', 'emi-jay', 'patchology', 'thalgo', 'rejuvenated'):
+for b in ('comfort-zone', 'bali-body', 'la-sultane-de-saba', 'colorescience', 'emi-jay', 'patchology', 'thalgo', 'rejuvenated', 'marymax'):
     print(b, Counter((p['line'], p['area']) for p in P if p['brand'] == b).most_common(40))

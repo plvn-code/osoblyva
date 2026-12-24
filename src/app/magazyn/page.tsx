@@ -26,7 +26,7 @@ export default function Page() {
           const n = ofBrand(b.id).length;
           return (
             <Link key={b.id} href={`/magazyn/${b.id}`} className="btile" data-reveal>
-              <span className="btile__img"><Image src={b.cover} alt="" fill sizes="(max-width: 700px) 100vw, 50vw" /></span>
+              <span className={`btile__img${b.coverFull ? " btile__img--full" : ""}`}><Image src={b.cover} alt="" fill sizes="(max-width: 700px) 100vw, 50vw" /></span>
               <span className="btile__txt">
                 <span className="eyebrow">{b.origin}</span>
                 <span className="btile__name">{b.name}</span>

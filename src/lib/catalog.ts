@@ -22,6 +22,7 @@ function optionsLabel(p: Product) {
   const has = (re: RegExp) => p.variants.some((v) => re.test(v.label));
   if (has(/банан|шоколад|полуниц/i)) return "смаки";
   if (has(/запаск/i)) return "формати";
+  if (has(/edition/i)) return "варіанти";
   if (p.variants.some((v) => v.label && !/^\d/.test(v.label))) return "відтінки";
   return has(/пар|шт/) ? "варіанти" : "обʼєми";
 }
