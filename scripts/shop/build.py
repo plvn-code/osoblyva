@@ -43,6 +43,7 @@ P = []  # products
 
 
 def add(brand, slug, name, sub, line, area, size, price, desc, sections, images, variants=None, src='', sku=''):
+    images = [u for u in images if not re.search(r'award', u, re.I)] or images   # award-badge shots → next photo
     if not price or not images: print('  skip (no price/photo):', brand, name); return
     P.append({'brand': brand, 'slug': slug, 'name': name, 'sub': sub, 'line': line, 'area': area, 'size': size, 'price': price,
               'sku': sku, 'desc': desc, 'sections': [s for s in sections if s], 'images': images,
@@ -99,6 +100,24 @@ def cz_size(r):
     return ''
 
 
+# the refill capsule has no label in reality → second photo = the serum bottle it goes into
+_czr = {r['art']: r for r in load('cz.json')}
+# official Comfort Zone Italy Shopify feeds (research/cz*.json) — fallback packshots when the UA site has only a texture/award shot
+CZ_IT = {}
+for _f in ('cz.json', 'cz2.json'):
+    for _p in json.load(open(os.path.join(R, '..', _f)))['products']:
+        for _v in _p['variants']:
+            if (_v.get('sku') or '').strip(): CZ_IT.setdefault(_v['sku'].strip(), [i['src'] for i in _p['images']])
+CZ_IMG = {'12356': [_czr['12356']['images'][0], _czr['12108']['images'][0]]}
+
+
+def cz_imgs(r):
+    if r['art'] in CZ_IMG: return CZ_IMG[r['art']]
+    ua, it = r['images'][:2], CZ_IT.get(r['art'], [])[:2]
+    if any('award' in u.lower() for u in ua) and it: return it + [u for u in ua if 'award' not in u.lower()]   # award shot = the packshot
+    return ua + it
+
+
 for r in load('cz.json'):
     if r['art'].startswith('0000') or 'тест' in r['name'].lower() or not r.get('price'): continue
     line = cz_line(r); area = cz_area(r, line)
@@ -108,7 +127,7 @@ for r in load('cz.json'):
                 sec('Склад набору', s.get('Склад набору', []) or s.get('Що всередині', []))]
     name = r['name'].replace('™', '')
     add('comfort-zone', slugify(name) + '-' + r['art'].lower(), name, r['sub'] or r['tail'], line, area, cz_size(r), r['price'], about,
-        sections, r['images'][:2], src=r['url'], sku=r['art'])
+        sections, cz_imgs(r), src=r['url'], sku=r['art'])
 
 # items from the list that the UA site does not carry (photos: Comfort Zone Italy)
 it = {p['handle']: p for f in ('cz.json', 'cz2.json') for p in json.load(open(os.path.join(R, '..', f)))['products']}
@@ -482,6 +501,7 @@ _thn = lambda s: re.sub(r'(?<=\d)O|O(?=\d)', '0', (s or '').upper().replace(' ',
 for p in load('thalgo_site.json'):
     for k in re.split(r'[,/ ]+', p['sku'] or ''):
         if k: TH_SITE[_thn(k)] = p
+TH_PACK = {'VT22026': 'https://cdn.shopify.com/s/files/1/0611/4754/5681/files/Spiruline_Boost_Serum_Intensif_Energisant_-_THALGO.jpg?v=1756380231'}
 TH_ALIAS = {'VT17001': 'VT25042', 'VT22005': 'VT23017', 'VT22031': 'VT26006', 'VT22017': 'VT25018', 'VT20008': 'VT25009',
             'VT20006': 'VT25010', 'VT22018': 'VT25011', 'VT22019': 'VT25012', 'VT20009': 'VT25016', 'VT20014': 'VT25017',
             'VT19013': 'VT24005', 'VT19019': 'VT24017'}
@@ -599,6 +619,7 @@ for g in groups:
                 sec('Склад', [tg['Інгредієнти']] if tg.get('Інгредієнти') else [])]
     area = 'home' if 'аромат для кабінету' in g['name'].lower() else ('acc' if 'ролик' in g['name'].lower() else g['area'])
     imgs = [i['src'] for i in site['images']] or TH_IMG.get(main['sku'], [])
+    if main['sku'] in TH_PACK: imgs = [TH_PACK[main['sku']]] + imgs   # the site has only a lifestyle shot
     add('thalgo', slugify(name) + '-' + main['sku'].lower(), name, ua, g['line'], area, '' if variants else size_of(main), min(price_of(x) for x in rows),
         desc, sections, imgs[:4], variants, src=site['permalink'], sku=main['sku'])
 
@@ -668,6 +689,26 @@ for p in load('marymax_site.json'):
     add('marymax', slugify(f'{fr}-{p["sku"]}'), f'{num}. {fr}', f'Аромат для дому «{ua}» · дифузор з паличками', 'Аромадифузори', 'home',
         '', min(v['price'] for v in vs), desc, sections, [vs[0]['images'][0]],  # other volumes' photos come with the variant chips
         variants, src=p['url'], sku=p['sku'])
+
+# ───────────────────────── text tidy-up (typos from the source sites) ─────────────────────────
+FIX = [('без розводів Молочко', 'без розводів. Молочко'), ('тривал у за смагу .Молочко', 'тривалу засмагу. Молочко'),
+       ('формул у ,', 'формулу,'), ('змива ти', 'змивати'), ('непотрібно', 'не потрібно'), ('змивати поступово', 'змивати, поступово'),
+       ('стильн а косметичка', 'стильна косметичка'), ('створен а ', 'створена '), ('сиворотку', 'сироватку'), ('навкого', 'навколо'),
+       ('Нічні відновлюють патчі', 'Нічні відновлювальні патчі'), ('Красные водоросли', 'Червоні водорості'),
+       ('**La Sultane de Saba**', 'La Sultane de Saba'), ('гіалурновою', 'гіалуроновою'), ('Rejuvanated', 'Rejuvenated')]
+
+
+def tidy(t):
+    for a, b in FIX: t = t.replace(a, b)
+    t = re.sub(r'(?<=\S) +([,.;:!?])(?=\s|$)', r'\1', t)          # «формула , яка» → «формула, яка»
+    t = re.sub(r'^[✔✓•]\s*', '', t)
+    return re.sub(r'\s{2,}', ' ', t).strip()
+
+
+for p in P:
+    p['name'], p['sub'] = tidy(p['name']), tidy(p['sub'])
+    p['desc'] = [tidy(x) for x in p['desc'] if tidy(x)]
+    for sct in p['sections']: sct['items'] = [tidy(x) for x in sct['items'] if tidy(x)]
 
 # ───────────────────────── output ─────────────────────────
 seen = set()

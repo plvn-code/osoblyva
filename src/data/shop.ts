@@ -32,7 +32,7 @@ export const BRANDS: Brand[] = [
     ],
     lines: ["Sublime Skin", "Hydramemory", "Skin Regimen", "Luminant", "Remedy", "Renight", "Active Pureness", "Essential", "Body Strategist", "Tranquillity", "Specialist", "Sun Soul", "Набори", "Аксесуари"],
     linesLabel: "Лінії",
-    cover: "/products/comfort-zone/hydramemory-rich-sorbet-cream-12107.jpg",
+    cover: "/goods/comfort-zone/hydramemory-rich-sorbet-cream-12107.jpg",
   },
   {
     id: "la-sultane-de-saba",
@@ -45,7 +45,7 @@ export const BRANDS: Brand[] = [
     ],
     lines: ["Троянда", "Тадж Палас", "Аюрведа", "Амбра · Мускус · Сандал", "Малайзія", "Балі", "Таїті", "Удаіпур", "Зелений чай · Імбир", "Квіти апельсину", "Лукум", "Ритуал хаммам", "Еліксир нареченої", "Золото", "Арган", "Морква", "Алоє вера", "Мінеральна лінія", "Для чоловіків", "Парфуми", "Лімітована колекція"],
     linesLabel: "Аромати",
-    cover: "/products/la-sultane-de-saba/maslo-krasy-troianda-30040.jpg",
+    cover: "/goods/la-sultane-de-saba/maslo-krasy-troianda-30040.jpg",
   },
   {
     id: "colorescience",
@@ -58,7 +58,7 @@ export const BRANDS: Brand[] = [
     ],
     lines: ["UV-захист", "Мінеральна косметика", "Макіяж", "Космецевтика"],
     linesLabel: "Категорії",
-    cover: "/products/colorescience/brush-on-shield.jpg",
+    cover: "/goods/colorescience/brush-on-shield.jpg",
   },
   {
     id: "bali-body",
@@ -71,7 +71,7 @@ export const BRANDS: Brand[] = [
     ],
     lines: ["Автозасмага для тіла", "Автозасмага для обличчя", "Сонцезахисні засоби", "Догляд за тілом", "Аксесуари"],
     linesLabel: "Категорії",
-    cover: "/products/bali-body/light-medium-self-tanning-mousse-lmsse.jpg",
+    cover: "/goods/bali-body/light-medium-self-tanning-mousse-lmsse.jpg",
   },
   {
     id: "emi-jay",
@@ -84,7 +84,7 @@ export const BRANDS: Brand[] = [
     ],
     lines: ["Big Effing Clip", "Sweetheart Clip", "Lil Effing Clip", "Petite Effing Clip", "Half Moon · Mini Moon", "Super Bloom", "Baby Sets", "Popstar Clips", "Papillon Clip", "Резинки", "Щітки та гребінці", "Косметички та маски"],
     linesLabel: "Моделі",
-    cover: "/products/emi-jay/big-effing-clip-in-s-more-love.jpg",
+    cover: "/goods/emi-jay/big-effing-clip-in-s-more-love.jpg",
   },
   {
     id: "patchology",
@@ -97,7 +97,7 @@ export const BRANDS: Brand[] = [
     ],
     lines: ["FlashPatch", "Moodpatch", "Serve Chilled", "Hydrogel", "Moodmask", "RareCycle", "SmartMud", "Skin Remedy", "Limited Life", "Special Treatments", "Набори"],
     linesLabel: "Лінії",
-    cover: "/products/patchology/flashpatch-eye-gels.jpg",
+    cover: "/goods/patchology/flashpatch-eye-gels.jpg",
   },
   {
     id: "thalgo",
@@ -110,7 +110,7 @@ export const BRANDS: Brand[] = [
     ],
     lines: ["Очищення", "Відлущення", "Shot Masks", "Pureté Marine", "Cica Marine", "Cold Cream Marine", "Source Marine", "Lumière Marine", "Морські пілінги", "Spiruline Boost", "Hyalu-Procollagène", "Silicium Lift", "Exception Marine", "Prodige des Océans", "Thalgomen", "Сонце Рив'єри", "Очищення тіла", "Живлення тіла", "Легкість ніг", "Французька Рив'єра", "Індійський океан", "Острови Тихого океану", "Схуднення", "Трав'яні настої", "Нутрицевтики"],
     linesLabel: "Програми",
-    cover: "/products/thalgo/hydrating-melting-cream-vt22018.jpg",
+    cover: "/goods/thalgo/hydrating-melting-cream-vt22018.jpg",
   },
   {
     id: "rejuvenated",
@@ -123,7 +123,7 @@ export const BRANDS: Brand[] = [
     ],
     lines: ["Колаген", "Клітинне зволоження", "Капсули", "Протеїн", "Набори", "Аксесуари"],
     linesLabel: "Лінії",
-    cover: "/products/rejuvenated/collagen-powder.jpg",
+    cover: "/goods/rejuvenated/collagen-powder.jpg",
   },
   {
     id: "marymax",
@@ -136,7 +136,7 @@ export const BRANDS: Brand[] = [
     ],
     lines: ["Аромадифузори"],
     linesLabel: "Лінії",
-    cover: "/products/marymax/amour-mx25165.jpg",
+    cover: "/goods/marymax/amour-mx25165.jpg",
     coverFull: true,
   },
 ];

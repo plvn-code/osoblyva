@@ -23,7 +23,7 @@
   `colorescience.py` (lullaby.ua, old_price) + `research/shop/colorescience_ua.json` (WC API colorescience.com.ua), La Sultane —
   Shopify-фід sinklitbeauty-partners.com.ua (за Cloudflare → тільки через Playwright у Chrome: fetch `/products.json`, зберегти в
   `research/shop/lsds_feed.json`; там ОПТ — роздріб з прайсу через таблицю `W2R` у build.py) → `build.py` (`catalog_raw.json`) →
-  `images.py` (packshot на однаковий фон `BG` = `--card`, масштаб; для Bali — офіційні фото balibodyco) → `src/data/catalog.json`
+  `images.py` (packshot на однаковий фон `BG` = `--card`, вирізка прямокутником без маски, масштаб; для Bali — офіційні фото balibodyco; результат у `public/goods/<brand>/`) → `src/data/catalog.json`
   (сервер) + `catalog-index.json` (кошик). Позиції бланку, яких немає на сайтах, — ціна з бланку (CZ: € × 49, Colorescience: $ × 46).
   Thalgo — `scripts/shop/thalgo.py` (WC Store API thalgo.com.ua) + xlsx-прайс через `scripts/shop/xlsx.py` (без openpyxl).
   Collagen Rejuvenated — `scripts/shop/rejuvenated.py --fetch` (OpenCart-сторінки collagen-rejuvenated.com.ua) + бланк `lists/rejuvenated.xlsx`.

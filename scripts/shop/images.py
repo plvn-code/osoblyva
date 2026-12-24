@@ -1,4 +1,4 @@
-"""Photos for the unified catalogue: research/shop/catalog_raw.json → public/products/<brand>/<slug>[-2|--<variant>].jpg
+"""Photos for the unified catalogue: research/shop/catalog_raw.json → public/goods/<brand>/<slug>[-2|--<variant>].jpg
 + src/data/catalog.json (full, server-side) + src/data/catalog-index.json (slim, for the bag/client).
 
 Main photos on a plain studio backdrop (light or black) are re-toned to the card backdrop (BG = --card in CSS) and scaled
@@ -10,7 +10,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
-R = os.path.join(ROOT, 'research', 'shop'); CACHE = os.path.join(R, 'img'); OUT = os.path.join(ROOT, 'public', 'products')
+R = os.path.join(ROOT, 'research', 'shop'); CACHE = os.path.join(R, 'img'); OUT = os.path.join(ROOT, 'public', 'goods')
 os.makedirs(CACHE, exist_ok=True)
 BG = (244, 243, 243)
 W, H = 900, 1125
@@ -81,15 +81,19 @@ def harmonise(im, thr=0.06):
     a = np.asarray(im).astype(np.float32); b = border(a); med = np.median(b, axis=0); spread = np.abs(b - med).max(axis=1)
     uniform = (spread < 18).mean() > 0.9
     tight = (spread < 18).mean() > 0.7 and med.min() > 240   # white packshot cropped tight (touches the edges)
-    if (uniform and med.min() > 200) or tight:                       # light studio backdrop → re-tone + rescale
+    if (uniform and med.min() > 200) or tight:
+        # re-tone the backdrop to BG, find the product box and paste the whole box (soft edges) — no per-pixel cut-out,
+        # so white caps, labels and droppers stay intact (they are close to the backdrop colour)
         a2 = np.clip(a * (np.array(BG) / np.maximum(med, 1)), 0, 255)
-        mask = main_part(np.abs(a2 - np.array(BG)).max(axis=2) > 12, thr)
+        soft = np.asarray(Image.fromarray(a2.astype(np.uint8)).filter(ImageFilter.GaussianBlur(2))).astype(np.float32)
+        mask = main_part(np.abs(soft - np.array(BG)).max(axis=2) > 7, thr)
         ys, xs = np.where(mask)
         if len(xs) < 50: return cover(im), 'cover'
-        pad = 6; bbox = (max(xs.min() - pad, 0), max(ys.min() - pad, 0), min(xs.max() + pad, im.width), min(ys.max() + pad, im.height))
+        pad = max(8, round(0.02 * max(im.size)))
+        bbox = (max(xs.min() - pad, 0), max(ys.min() - pad, 0), min(xs.max() + pad, im.width), min(ys.max() + pad, im.height))
         if not tight and (bbox[2] - bbox[0]) * (bbox[3] - bbox[1]) > 0.92 * im.width * im.height: return cover(im), 'cover'
-        m = Image.fromarray((mask * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(5))
-        return place(Image.fromarray(a2.astype(np.uint8)), m, bbox, False), 'light'
+        m = Image.new('L', im.size, 0); ImageDraw.Draw(m).rectangle((bbox[0] + pad // 2, bbox[1] + pad // 2, bbox[2] - pad // 2, bbox[3] - pad // 2), fill=255)
+        return place(Image.fromarray(a2.astype(np.uint8)), m.filter(ImageFilter.GaussianBlur(pad / 3)), bbox, False), 'light'
     if uniform and med.max() < 30:                        # black backdrop → cut out
         lum = a.max(axis=2); mask = main_part(lum > 34)
         ys, xs = np.where(mask)
@@ -106,7 +110,7 @@ def save(im, path):
 
 def job(p):
     brand, slug = p['brand'], p['slug']
-    base = f'/products/{brand}/{slug}'
+    base = f'/goods/{brand}/{slug}'
     res = {'img': None, 'img2': None, 'vimg': {}, 'mode': None}
     if ONLY and brand != ONLY:
         ex = lambda rel: os.path.exists(os.path.join(ROOT, 'public' + rel))
@@ -120,7 +124,7 @@ def job(p):
     cands = [(u, f) for u, f in cands if f]
     main = None
     for u, f in cands:
-        im, mode = harmonise(opened(f), 0.25 if brand == 'bali-body' else 0.06)
+        im, mode = harmonise(opened(f), 0.25 if brand in ('bali-body', 'colorescience') else 0.06)
         if mode != 'cover': main = (u, im, mode); break
     if not main and cands: im, mode = harmonise(opened(cands[0][1])); main = (cands[0][0], im, mode)
     if main:
@@ -135,7 +139,7 @@ def job(p):
             fv = fetch(v['img'])
             if fv:
                 path = os.path.join(ROOT, 'public' + f"{base}--{v['key']}.jpg")
-                if FORCE or not os.path.exists(path): save(harmonise(opened(fv))[0], path)
+                if FORCE or not os.path.exists(path): save(harmonise(opened(fv), 0.25 if brand in ('bali-body', 'colorescience') else 0.06)[0], path)
                 res['vimg'][v['key']] = f"{base}--{v['key']}.jpg"
     return res
 
@@ -145,6 +149,8 @@ if __name__ == '__main__':
     with ThreadPoolExecutor(10) as ex: out = list(ex.map(job, P))
     from collections import Counter
     print('modes', Counter(o['mode'] for o in out))
+    for p, o in zip(P, out):
+        if o['mode'] == 'cover': print('  no packshot (photo cropped as is):', p['brand'], p['slug'])
     full, index = [], []
     for p, o in zip(P, out):
         if not o['img']: print('no photo', p['brand'], p['name']); continue
