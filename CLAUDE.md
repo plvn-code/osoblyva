@@ -14,7 +14,7 @@
 - Прайс: `research/services.json` (знято з Altegio API віджета) → `python3 -I scripts/services.py` → `src/data/services.json`
   (напрями → групи → послуги, варіанти 60/90 хв злиті). Опис/фото напрямів — `DIR_META` у `src/lib/services.ts`.
 - Спеціалісти: `src/data/team.ts` (студійні фото від клієнтки → `public/team/<slug>.jpg`, 3:4), хто що виконує —
-  `src/data/staff-services.json` (Altegio staff × services, `scripts/staff.py`). Розділ `/spetsialisty` + `/spetsialisty/<slug>`, запис `/zapys?m=<id>`.
+  `src/data/staff-services.json` (Altegio staff × services, `scripts/staff.py`; виправлення студії — `STUDIO_FIX` там же). Розділ `/spetsialisty` + `/spetsialisty/<slug>`, запис `/zapys?m=<id>`.
   Next кешує оптимізовані фото за URL — при заміні фото міняй імʼя файлу.
 - Магазин (2026-12-24): **повний асортимент брендів** за прайсами клієнтки — Comfort Zone, La Sultane de Saba, Colorescience,
   Bali Body, Emi Jay, Patchology, Thalgo, Collagen Rejuvenated, MARYMAX Home (669 товарів + відтінки/обʼєми). Прайси-таблиці — `research/shop/lists/`. Структура: `/magazyn` (бренди) → `/magazyn/<brand>` (опис бренду, фільтри

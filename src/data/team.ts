@@ -1,7 +1,8 @@
 import links from "./staff-services.json";
 
 /**
- * Specialists — names, roles and the procedures each one performs come from the studio's Altegio (staff × services).
+ * Specialists — names, roles (Altegio «specialization») and the procedures each one performs come from the studio's Altegio
+ * (staff × services, scripts/staff.py; studio corrections there). Osteopathic approach — only Світлана Оленіна and Ольга Федюніна.
  * Photos: studio portraits sent by the client 2026-12-21 → public/team/<slug>.jpg (3:4).
  * `facts` — only what the studio itself published (Instagram); bios to be completed by the client (docs/STATUS.md).
  */
@@ -19,9 +20,9 @@ export interface Master {
 }
 
 export const TEAM: Master[] = [
-  { id: 3100818, slug: "svitlana-olenina", name: "Світлана Оленіна", gen: "Світлани", role: "Ручний масаж та естетика тіла", kind: "manual", photo: "/team/svitlana-olenina.jpg",
+  { id: 3100818, slug: "svitlana-olenina", name: "Світлана Оленіна", gen: "Світлани", role: "Ручний масаж, естетика тіла, остеопатичний підхід", kind: "manual", photo: "/team/svitlana-olenina.jpg",
     facts: ["Працює з остеопатичним підходом: окрім м’язового напруження, приділяє увагу зонам скутості, дисбалансу та обмеженої рухливості."] },
-  { id: 3051360, slug: "olha-fediunina", name: "Ольга Федюніна", gen: "Ольги", role: "Ручний масаж", kind: "manual", photo: "/team/olha-fediunina.jpg",
+  { id: 3051360, slug: "olha-fediunina", name: "Ольга Федюніна", gen: "Ольги", role: "Ручний масаж, остеопатичний підхід", kind: "manual", photo: "/team/olha-fediunina.jpg",
     facts: ["Працює з остеопатичним підходом — робота завжди адаптується під стан тіла та індивідуальний запит.", "Уважність, турбота та якісний підхід до кожної гості — цінності, які Ольга поділяє з Osoblyva."] },
   { id: 3048107, slug: "yevheniia-zhmurina", name: "Євгенія Жмуріна", gen: "Євгенії", role: "Ручний масаж та естетика тіла", kind: "manual", photo: "/team/yevheniia-zhmurina.jpg" },
   { id: 3036273, slug: "ilona-rovna", name: "Ілона Ровна", gen: "Ілони", role: "Ручний масаж та естетика тіла", kind: "manual", photo: "/team/ilona-rovna.jpg" },
