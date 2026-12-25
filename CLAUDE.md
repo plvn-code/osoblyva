@@ -39,7 +39,7 @@
   `/api/booking` → Telegram адміністраторів (`TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`); без бота відповідає `direct: true` —
   текст копіюється, гостя дзвонить / пише в Instagram. Слоти — 9:00–20:00 крок 30 хв, адміністратор підтверджує в Altegio
   (реальна зайнятість Altegio не підтягується — див. STATUS).
-- Магазин: кошик у localStorage (`src/lib/store.tsx`), `/checkout` → `/api/orders` → Telegram; сертифікати 1 000–15 000 ₴ (`slug: "cert"`).
+- Магазин: кошик у localStorage (`src/lib/store.tsx`), `/checkout` → `/api/orders` → Telegram; сертифікати лише номіналами 1 000 / 2 000 / 3 000 / 5 000 / 10 000 / 15 000 ₴, не на процедуру, термін 6 місяців (`slug: "cert"`).
 
 ## Команди
 ```bash

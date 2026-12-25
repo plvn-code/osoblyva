@@ -29,7 +29,7 @@ export function CertPicker() {
           ))}
         </div>
         <div className="row"><button className="btn btn--dark" onClick={() => add("cert", { amount })}>Додати в кошик · {fmt(amount)} ₴</button></div>
-        <p className="note" style={{ marginTop: 18 }}>Сертифікат на конкретну процедуру або SPA-ритуал — вкажіть її в коментарі до замовлення, адміністратор оформить.</p>
+        <p className="note" style={{ marginTop: 18 }}>Сертифікат дає змогу скористатися послугами або придбати товари студії в межах його номіналу за актуальними цінами.</p>
       </div>
     </div>
   );

@@ -122,7 +122,7 @@ export function Checkout() {
             </label>
           ))}
           <div className="form">
-            <label className="fld"><span>Коментар</span><textarea value={comment} onChange={(e) => setComment(e.target.value)} placeholder="Тип шкіри, побажання, процедура для сертифіката…" /></label>
+            <label className="fld"><span>Коментар</span><textarea value={comment} onChange={(e) => setComment(e.target.value)} placeholder="Тип шкіри, побажання, дата, до якої потрібен сертифікат…" /></label>
           </div>
         </section>
       </div>
