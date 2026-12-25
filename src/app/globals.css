@@ -185,6 +185,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .split__img img { object-fit: cover; }
 .split__txt .h-lg { margin-top: 16px; }
 .split__txt .lead { margin-top: 24px; }
+.split__txt .lead + .lead { margin-top: 12px; }
 @media (max-width: 860px) { .split { grid-template-columns: 1fr; } .split--rev .split__txt { order: 0; } .split__img { aspect-ratio: 4 / 4.6; } }
 
 .book-band { background: var(--paper); }

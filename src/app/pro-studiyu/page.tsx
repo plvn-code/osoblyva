@@ -4,7 +4,7 @@ import Link from "next/link";
 import { TEAM } from "@/data/team";
 import { MasterCard } from "@/components/MasterCard";
 
-export const metadata: Metadata = { title: "Про студію", description: "OSOBLYVA — студія масажу та естетики тіла у Дніпрі: команда, підхід, правила відвідування, OSOBLYVA Community." };
+export const metadata: Metadata = { title: "Про студію", description: "OSOBLYVA — студія масажу та естетики тіла у Дніпрі: команда, підхід, рекомендації перед візитом, OSOBLYVA Community." };
 
 export default function Page() {
   return (
@@ -55,12 +55,11 @@ export default function Page() {
         <div className="wrap split">
           <div className="split__img" data-reveal><Image src="/media/teagirl.jpg" alt="" fill sizes="(max-width: 860px) 100vw, 50vw" /></div>
           <div className="split__txt" data-reveal>
-            <span className="eyebrow">Наше особливе «дякуємо»</span>
+            <span className="eyebrow">Привілей бути особливою</span>
             <h2 className="h-lg">OSOBLYVA Community</h2>
-            <p className="lead">
-              За кожен візит, довіру та час, який ви обираєте провести з нами. Коли загальна сума ваших відвідувань і покупок у студії досягає 50 000 ₴,
-              ви автоматично стаєте частиною OSOBLYVA Community: особливі привілеї, подарунки, закриті події та нові знайомства — від ранкового пілатесу на даху міста до днів народження студії.
-            </p>
+            <p className="lead">Наше закрите жіноче ком’юніті — особлива форма вдячності за вашу довіру.</p>
+            <p className="lead">Ексклюзивні привілеї, персональні подарунки, приватні заходи та можливість розділяти особливі моменти в колі однодумців.</p>
+            <p className="lead">Членство в OSOBLYVA Community відкривається автоматично, коли загальна сума ваших відвідувань і покупок у студії досягає 50 000 ₴.</p>
             <div className="row"><a href="https://www.instagram.com/stories/highlights/18108176338988201/" target="_blank" rel="noopener noreferrer" className="link">Деталі в Instagram</a></div>
           </div>
         </div>
@@ -68,14 +67,12 @@ export default function Page() {
 
       <section className="sec rules" id="pravyla">
         <div className="wrap rules__in">
-          <span className="eyebrow">Перед візитом</span>
-          <h2 className="h-lg" style={{ marginTop: 14 }}>Правила відвідування</h2>
+          <span className="eyebrow">Для вашого комфорту</span>
+          <h2 className="h-lg" style={{ marginTop: 14 }}>Рекомендації перед візитом</h2>
           <ul>
-            <li>За годину до та після масажу не бажано їсти.</li>
-            <li>Якщо ваші плани змінюються, будь ласка, завчасно попередьте адміністратора.</li>
-            <li>У разі скасування візиту день у день наступне бронювання здійснюється за повною передоплатою.</li>
-            <li>У разі неявки без попередження подальші записи здійснюються лише за повною передоплатою.</li>
-            <li>Під час вагітності, після операцій або за наявності протипоказань повідомте про це при записі — спеціаліст підбере безпечну процедуру.</li>
+            <li>Для комфортного самопочуття рекомендуємо утриматися від щільного прийому їжі за годину до процедури.</li>
+            <li>Радимо приходити за 5–10 хвилин до початку сеансу, щоб без поспіху налаштуватися на відпочинок. У разі запізнення тривалість процедури може бути скорочена.</li>
+            <li>Якщо ви маєте особливості стану здоров’я або сумніваєтеся, чи підходить вам обрана процедура, зверніться до адміністратора. Ми з радістю проконсультуємо вас та за потреби порекомендуємо узгодити процедуру з лікарем.</li>
           </ul>
         </div>
       </section>

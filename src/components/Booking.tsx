@@ -175,7 +175,7 @@ export function Booking() {
             {"\n"}{dateText}, {time} · {masterObj ? masterObj.name : "будь-який спеціаліст"}
             {"\n"}Разом: {money(total)}
           </div>
-          <p className="note" style={{ marginTop: 18 }}>За годину до та після масажу не бажано їсти. Якщо плани зміняться — попередьте адміністратора завчасно.</p>
+          <p className="note" style={{ marginTop: 18 }}>Рекомендуємо утриматися від щільного прийому їжі за годину до процедури й приходити за 5–10 хвилин до початку сеансу.</p>
           <div className="row">
             {done.direct ? (
               <>
@@ -363,7 +363,7 @@ export function Booking() {
                 <label className="fld fld--full"><span>Коментар (необов’язково)</span><textarea value={comment} onChange={(e) => setComment(e.target.value)} placeholder="Побажання, протипоказання, вагітність, перший візит…" /></label>
               </div>
               <p className="note" style={{ marginTop: 18 }}>
-                Натискаючи «Записатися», ви погоджуєтесь з <Link href="/pro-studiyu#pravyla" className="link" style={{ fontSize: 10 }}>правилами відвідування</Link>.
+                Перед візитом радимо переглянути <Link href="/pro-studiyu#pravyla" className="link" style={{ fontSize: 10 }}>рекомендації</Link>.
               </p>
               {error && <p className="err" style={{ marginTop: 14 }}>{error}</p>}
             </>

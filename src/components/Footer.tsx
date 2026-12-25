@@ -24,7 +24,7 @@ export function Footer() {
         </div>
         <div className="ftr__col">
           <h3>Покупцям</h3>
-          <Link href="/pro-studiyu#pravyla">Правила відвідування</Link>
+          <Link href="/pro-studiyu#pravyla">Рекомендації перед візитом</Link>
           <Link href="/magazyn#dostavka">Доставка та оплата</Link>
           <Link href="/pro-studiyu#community">OSOBLYVA Community</Link>
         </div>
