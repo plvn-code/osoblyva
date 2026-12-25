@@ -19,13 +19,13 @@ export const DIR_META: Record<string, { short: string; lead: string; photo: stri
   },
   "aparatnyi-masazh": {
     short: "Starvac, Endospheres Therapy, пресотерапія LX9 max",
-    lead: "Апаратні методики для корекції фігури, лімфодренажу та якості шкіри. Видимий результат — вже після першого сеансу, а курс закріплює ефект.",
+    lead: "Представлені апаратні методики Starvac, Endospheres, а також пресотерапія LX9 max. Для корекції фігури, лімфодренажу та якості шкіри. Видимий результат — вже після першого сеансу.",
     photo: "/media/endo.jpg",
     kind: "device",
   },
   "doglyad-za-tilom": {
     short: "Обгортання AROSHA, Styx, Bruno Vassari, Comfort Zone",
-    lead: "Професійні обгортання італійських та австрійських брендів — дренаж, ліполіз, тонус і детокс. Часто поєднуються з пресотерапією.",
+    lead: "Професійні обгортання італійських брендів AROSHA та Comfort Zone, іспанського бренду Bruno Vassari та австрійського Styx Aromaderm — дренаж, ліполіз, тонус і детокс.",
     photo: "/media/wrap.jpg",
     kind: "device",
   },

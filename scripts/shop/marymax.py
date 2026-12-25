@@ -1,4 +1,4 @@
-"""MARYMAX Home (marymax-home.com, WooCommerce): reed diffusers category → research/shop/marymax_site.json.
+"""MARYMAX Home (marymax-home.com, WooCommerce): the whole shop (reed diffusers + Beauty «Iconic») → research/shop/marymax_site.json.
 Store API gives products + variations (volume, regular price, photo); the product page gives the accordion
 («Ноти аромату», «Як користуватись»). Sample Set and the test item are skipped at the studio's request."""
 import html, json, os, re, urllib.request
@@ -16,7 +16,7 @@ def text(t):
 
 
 out = []
-for p in json.loads(get(API + '?per_page=100&category=aromadyfuzory')):
+for p in json.loads(get(API + '?per_page=100')):
     if p['sku'] in SKIP or not int(p['prices']['regular_price'] or 0): continue
     page = get(p['permalink'])
     faq = {}
@@ -27,7 +27,7 @@ for p in json.loads(get(API + '?per_page=100&category=aromadyfuzory')):
         d = json.loads(get(f"{API}/{v['id']}"))
         variants.append({'id': v['id'], 'sku': d['sku'], 'label': html.unescape(re.sub(r'^.*?:\s*', '', d.get('variation') or '')),
                          'price': int(d['prices']['regular_price']), 'images': [i['src'] for i in d['images']]})
-    out.append({'id': p['id'], 'sku': p['sku'], 'name': html.unescape(re.sub(r'<br\s*/?>', ' ', p['name'])), 'url': p['permalink'],
+    out.append({'id': p['id'], 'sku': p['sku'], 'cat': p['categories'][0]['slug'] if p['categories'] else '', 'name': html.unescape(re.sub(r'<br\s*/?>', ' ', p['name'])), 'url': p['permalink'],
                 'short': text(p['short_description']), 'desc': text(p['description']), 'faq': faq, 'variants': variants})
 json.dump(out, open(os.path.join(R, 'marymax_site.json'), 'w'), ensure_ascii=False, indent=1)
 print('products', len(out))

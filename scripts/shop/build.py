@@ -677,7 +677,8 @@ if missing: print('  Rejuvenated rows not mapped:', missing)
 # REGULAR prices (not the sale). Sample Set is excluded at the studio's request. Emoji are stripped from the brand's texts.
 _noemoji = lambda t: re.sub(r'\s+([,.])', r'\1', re.sub(r'\s+', ' ', re.sub(r'[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F]', ' ', t))).strip()
 MM_VOL = {'100мл': (0, '100 мл'), '150мл': (1, '150 мл'), '100ml pink edition': (2, '100 мл Pink Edition')}
-for p in load('marymax_site.json'):
+MM = load('marymax_site.json')
+for p in [x for x in MM if x.get('cat', 'aromadyfuzory') == 'aromadyfuzory']:
     m = re.match(r'Аромат для дому\s+([IVXІ]+)\.\s*(.+?)\s*–\s*(.+)$', p['name'])
     num, fr, ua = m.group(1).replace('І', 'I'), m.group(2).strip().capitalize(), m.group(3).strip()
     fr = {'Memoire': 'Mémoire', 'Desir': 'Désir'}.get(fr, fr)
@@ -689,13 +690,28 @@ for p in load('marymax_site.json'):
     add('marymax', slugify(f'{fr}-{p["sku"]}'), f'{num}. {fr}', f'Аромат для дому «{ua}» · дифузор з паличками', 'Аромадифузори', 'home',
         '', min(v['price'] for v in vs), desc, sections, [vs[0]['images'][0]],  # other volumes' photos come with the variant chips
         variants, src=p['url'], sku=p['sku'])
+# Beauty line «Iconic» (perfumed body care with the brand's signature scent)
+MM_ICONIC = {'PERFUMED BODY CREAM': ('Iconic Perfumed Body Cream', 'Парфумований крем для тіла з мигдальним молочком'),
+             'PERFUMED SHOWER GEL': ('Iconic Perfumed Shower Gel', 'Парфумований гель для душу'),
+             'PERFUMED HAND CREAM': ('Iconic Perfumed Hand Cream', 'Парфумований крем для рук')}
+for p in [x for x in MM if x.get('cat') == 'beauty']:
+    key = re.sub(r'\s*[“"].*$', '', p['name']).strip().upper()
+    name, sub = MM_ICONIC[key]
+    v = p['variants'][0]
+    comp = p['faq'].get('Склад', [])
+    act = [re.sub(r'^Активні компоненти:\s*', '', x) for x in comp if x.startswith('Активні компоненти')]
+    inci = [re.sub(r'^Склад:\s*', '', x) for x in comp if x.startswith('Склад')]
+    how = [x for x in p['faq'].get('Як користуватись', []) if len(x) > 2]
+    desc = list(dict.fromkeys(_noemoji(x) for x in p['desc'] or p['short']))
+    add('marymax', slugify(name), name, sub, 'Iconic', 'body', re.sub(r'(\d+)\s*ml', r'\1 мл', v['label']), v['price'], desc,
+        [sec('Активні інгредієнти', act), sec('Склад', inci), sec('Як застосовувати', how)], v['images'][:1], src=p['url'], sku=v['sku'])
 
 # ───────────────────────── text tidy-up (typos from the source sites) ─────────────────────────
 FIX = [('без розводів Молочко', 'без розводів. Молочко'), ('тривал у за смагу .Молочко', 'тривалу засмагу. Молочко'),
        ('формул у ,', 'формулу,'), ('змива ти', 'змивати'), ('непотрібно', 'не потрібно'), ('змивати поступово', 'змивати, поступово'),
        ('стильн а косметичка', 'стильна косметичка'), ('створен а ', 'створена '), ('сиворотку', 'сироватку'), ('навкого', 'навколо'),
        ('Нічні відновлюють патчі', 'Нічні відновлювальні патчі'), ('Красные водоросли', 'Червоні водорості'),
-       ('**La Sultane de Saba**', 'La Sultane de Saba'), ('гіалурновою', 'гіалуроновою'), ('Rejuvanated', 'Rejuvenated')]
+       ('**La Sultane de Saba**', 'La Sultane de Saba'), ('гіалурновою', 'гіалуроновою'), ('Rejuvanated', 'Rejuvenated'), ('”чудово', '” чудово'), ('мякий', 'м’який'), ('“ICONIC”', '«Iconic»'), ('“Iconic”', '«Iconic»')]
 
 
 def tidy(t):
